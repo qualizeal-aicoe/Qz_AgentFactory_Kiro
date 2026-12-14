@@ -1,0 +1,18 @@
+{
+  "version": "1.0.0",
+  "enabled": true,
+  "name": "cucumber-dry-run-on-save",
+  "description": "Checks that every Gherkin step has exactly one step definition (no device or Appium needed) when a feature, step or support file is saved.",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "mobile/src/features/**/*.feature",
+      "mobile/src/steps/**/*.ts",
+      "mobile/src/support/**/*.ts"
+    ]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "cd mobile && npm run --silent dry-run"
+  }
+}

@@ -7,7 +7,7 @@ catches what the one before it can miss.
 |---|---|---|---|
 | Steering | `.kiro/steering/*.md` | Tells the agents the rules: no credentials in files, no fixed sleeps, evidence before a heal | Yes: it is guidance |
 | Permissions | `permissions.rules` in each agent file | Allows, asks about or denies each write and command, per agent | No: Kiro enforces it |
-| Hooks | `.kiro/hooks/*.json` | Checks every write, command or save, and blocks or reports | No: Kiro runs it |
+| Hooks | `.kiro/hooks/*.kiro.hook` | Checks every write, command or save, and blocks or reports | No: Kiro runs it |
 
 And one more, outside Kiro: **CI** runs `npm run check` on every pull request, so nothing that breaks the suite merges.
 
@@ -37,6 +37,7 @@ See each file in [The agent files, as shipped](../agents/source.md).
 | `cucumber-dry-run-on-save` | Reports undefined or ambiguous steps when a feature, step or support file is saved |
 | `no-fixed-sleeps-on-save` | Reports `browser.pause` and `setTimeout` waits in page objects, steps and support code |
 | `triage-after-run` | After `npm run test:*`, adds one line per failure to the agent's context |
+| `qz-audit-*` (four) | Record every prompt, write and command, and each session's size, in the audit log; never block |
 
 Details and the exact commands are in [Hooks](../reference/hooks.md).
 

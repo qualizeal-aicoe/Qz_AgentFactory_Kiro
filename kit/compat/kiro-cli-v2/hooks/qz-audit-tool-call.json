@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "qz-audit-tool-call",
+      "trigger": "PreToolUse",
+      "description": "Audit: records each file write and command an agent is about to run, with secrets masked. Never blocks.",
+      "action": {
+        "type": "command",
+        "command": "node .kiro/harness/qz-harness.js tool",
+        "timeout": 30
+      },
+      "matcher": "write|shell"
+    }
+  ]
+}

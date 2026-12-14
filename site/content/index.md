@@ -33,12 +33,24 @@ scenario. Read [How the factory works](getting-started/concepts.md) for the reas
 | Folder | What it holds |
 |---|---|
 | `kit/.kiro/agents/` | The seven agents: prompt, tools, the steering each reads, and what each may write and run |
-| `kit/.kiro/steering/` | 14 steering files: product, tech, structure, secrets, Gherkin, page objects, triage, healing, planning, devices, and run procedures |
-| `kit/.kiro/hooks/` | Type check and Cucumber dry run on save, a fixed-sleep check, a secret guard, an app-binary guard, a post-run summary |
+| `kit/.kiro/steering/` | 15 steering files: product, tech, structure, secrets, credit discipline, Gherkin, page objects, triage, healing, planning, devices, and run procedures |
+| `kit/.kiro/hooks/` | Type check and Cucumber dry run on save, a fixed-sleep check, a secret guard, an app-binary guard, a post-run summary, and four audit hooks (Kiro IDE / CLI v3 format; Kiro CLI V2 copies in `kit/compat/`) |
+| `kit/.kiro/harness/` | The harness: audit trail, usage report and context budget (`qz-harness.js`) |
+| `kit/aidlc-plugin/qz-mobile-test/` | The same practice as an AI-DLC 2.12 plugin, for teams running AI-DLC |
 | `kit/.kiro/specs/` | A spec template (requirements, design, tasks) and a worked sample |
 | `kit/.kiro/settings/mcp.json` | The Appium MCP server, off until you turn it on |
 | `kit/mobile/` | The starter framework: Appium 2, WebdriverIO 8, Cucumber, TypeScript, an HTML report and Allure, local and farm runners |
 | `kit/.github/workflows/` | CI for the team's repo: checks on every pull request, smoke on a farm, nightly regression |
+
+## Why it pays for itself
+
+| What clients ask for | Where the kit answers it |
+|---|---|
+| **Fewer credits for the same work** | Lean always-on context with a CI-checked budget, digests instead of raw logs, the smallest run first: [Credit optimisation](workflows/credit-optimization.md) |
+| **Orchestration** | Seven single-job agents handing over at human gates, or AI-DLC's conductor with our plugin: [Harness](workflows/harness.md) |
+| **Observability** | An audit trail of every prompt, write and command, and a usage report per person, agent and tool: [Harness](workflows/harness.md#observability) |
+| **Safety and governance** | Permission rules per agent, blocking hooks, gates only a person passes: [Guardrails](workflows/guardrails.md) |
+| **Accountability** | Each event names the person and branch; each heal and triage is logged with its evidence |
 
 ## Where to go next
 

@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "qz-audit-prompt",
+      "trigger": "UserPromptSubmit",
+      "description": "Audit: records that a person sent a prompt (who, when, length and hash; never the text). Starts a session record on the first prompt.",
+      "action": {
+        "type": "command",
+        "command": "node .kiro/harness/qz-harness.js turn",
+        "timeout": 30
+      }
+    }
+  ]
+}

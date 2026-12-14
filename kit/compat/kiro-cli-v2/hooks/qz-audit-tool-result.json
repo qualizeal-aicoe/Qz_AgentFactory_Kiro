@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "qz-audit-tool-result",
+      "trigger": "PostToolUse",
+      "description": "Audit: records whether the write or command succeeded.",
+      "action": {
+        "type": "command",
+        "command": "node .kiro/harness/qz-harness.js done",
+        "timeout": 30
+      },
+      "matcher": "write|shell"
+    }
+  ]
+}

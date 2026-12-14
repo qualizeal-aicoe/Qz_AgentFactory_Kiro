@@ -13,13 +13,14 @@ top says **when** a file is included:
 The agents also load the files they depend on through `resources: file://.kiro/steering/...` in their front matter,
 so a healer always has `locator-healing.md` whatever you type.
 
-## The fourteen files
+## The fifteen files
 
 | File | Inclusion | What it says |
 |---|---|---|
 | `product.md` | always | **Fill this in.** Your app: name, ids, builds, sign-in, environments, features in scope |
 | `tech.md` | always | The stack and pinned versions, the commands, Node 22 notes |
 | `structure.md` | always | Where every kind of file lives, and naming rules |
+| `credit-discipline.md` | always | Digests not raw output, search before reading, smallest run, one task per chat |
 | `credentials-and-secrets.md` | always | `APP_<ROLE>_EMAIL` / `_PASSWORD`, `FARM_USER` / `FARM_KEY`; never a literal in a file |
 | `gherkin-and-steps.md` | fileMatch: features, steps, support, data | Declarative scenarios, tags, one step per behaviour, `StepLogger` |
 | `page-objects.md` | fileMatch: page objects, helpers, flows | Locator order (accessibility id first), waits, no sleeps, no assertions in pages |

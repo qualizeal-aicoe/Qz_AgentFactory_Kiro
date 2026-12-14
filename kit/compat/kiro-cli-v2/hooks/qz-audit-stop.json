@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "qz-audit-stop",
+      "trigger": "Stop",
+      "description": "Audit: closes the session record with its turn and tool-call counts (the credit drivers).",
+      "action": {
+        "type": "command",
+        "command": "node .kiro/harness/qz-harness.js stop",
+        "timeout": 30
+      }
+    }
+  ]
+}

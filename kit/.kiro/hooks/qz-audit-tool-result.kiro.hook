@@ -1,0 +1,17 @@
+{
+  "version": "1.0.0",
+  "enabled": true,
+  "name": "qz-audit-tool-result",
+  "description": "Audit: records whether the write or command succeeded.",
+  "when": {
+    "type": "postToolUse",
+    "toolTypes": [
+      "write",
+      "shell"
+    ]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "node .kiro/harness/qz-harness.js done"
+  }
+}

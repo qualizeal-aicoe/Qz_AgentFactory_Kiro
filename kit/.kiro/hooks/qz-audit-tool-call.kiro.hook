@@ -1,0 +1,17 @@
+{
+  "version": "1.0.0",
+  "enabled": true,
+  "name": "qz-audit-tool-call",
+  "description": "Audit: records each file write and command an agent is about to run, with secrets masked. Never blocks.",
+  "when": {
+    "type": "preToolUse",
+    "toolTypes": [
+      "write",
+      "shell"
+    ]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "node .kiro/harness/qz-harness.js tool"
+  }
+}

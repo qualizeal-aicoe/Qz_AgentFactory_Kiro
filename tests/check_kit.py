@@ -2,9 +2,12 @@
 
 1. Every agent in kit/.kiro/agents has frontmatter with name, description, tools, a welcomeMessage and permission rules,
    and every file:// resource it names exists in the kit.
-2. Every hook file is valid JSON with version v1, a known trigger and a command or agent action.
+2. Every hook is valid: .kiro/hooks/*.kiro.hook (Kiro IDE 1.x and Kiro CLI v3, the format AI-DLC 2.12 ships) and
+   compat/kiro-cli-v2/hooks/*.json (Kiro CLI V2), with the same hooks in both.
 3. The two blocking hooks block what they must and let placeholders through (they are run, not just read).
 4. Every steering file's frontmatter (when present) uses a known inclusion mode, with its required fields.
+6. The harness script records events with secrets masked, and the context budget holds.
+7. The AI-DLC plugin manifest is valid and every file it contributes is owned by the plugin.
 5. Nothing in the repository names the client, app or people the kit was generalised from. The names are kept here
    only as SHA-256 hashes, so this file does not leak them either. Add a hash: python3 -c "import hashlib;print(hashlib.sha256(b'name').hexdigest())"
 """
@@ -19,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 KIRO = ROOT / "kit" / ".kiro"
-TRIGGERS = {"PromptSubmit", "Stop", "AgentStop", "SessionStart", "SessionEnd", "PreToolUse", "PostToolUse", "PermissionRequest",
+TRIGGERS = {"PromptSubmit", "UserPromptSubmit", "Stop", "AgentStop", "SessionStart", "SessionEnd", "PreToolUse", "PostToolUse", "PermissionRequest",
             "PostFileSave", "PostFileCreate", "PostFileDelete", "PreCompact", "PostCompact", "PreTaskExecution", "PostTaskExecution"}
 NEVER = {
     "285531c0ae369a0afc95e34084a348d133f85f8005b701a8de5fe15f4b08be6b",
@@ -72,8 +75,29 @@ def check_agents() -> None:
             errors.append(f"{f.name}: no fs_write rule (every agent states what it may write)")
 
 
+WHEN = {"promptSubmit", "agentStop", "preToolUse", "postToolUse", "fileEdited", "fileCreated", "fileDeleted", "userTriggered"}
+COMPAT = ROOT / "kit" / "compat" / "kiro-cli-v2" / "hooks"
+
+
 def check_hooks() -> None:
-    for f in sorted((KIRO / "hooks").glob("*.json")):
+    ide = sorted((KIRO / "hooks").glob("*.kiro.hook"))
+    for f in ide:
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as e:
+            errors.append(f"{f.name}: invalid JSON ({e})")
+            continue
+        if d.get("when", {}).get("type") not in WHEN:
+            errors.append(f"{f.name}: unknown when.type {d.get('when', {}).get('type')}")
+        if d.get("when", {}).get("type", "").startswith("file") and not d["when"].get("patterns"):
+            errors.append(f"{f.name}: file hooks need when.patterns")
+        if not (d.get("then", {}).get("type") == "runCommand" and d["then"].get("command")) and d.get("then", {}).get("type") != "askAgent":
+            errors.append(f"{f.name}: then needs runCommand+command or askAgent")
+    if {f.name[:-10] for f in ide} != {f.stem for f in COMPAT.glob("*.json")}:
+        errors.append("hooks: .kiro/hooks and compat/kiro-cli-v2/hooks must hold the same hooks")
+    if list((KIRO / "hooks").glob("*.json")):
+        errors.append("hooks: put Kiro CLI V2 (.json) hooks in kit/compat/kiro-cli-v2/hooks, not .kiro/hooks")
+    for f in sorted(COMPAT.glob("*.json")):
         try:
             data = json.loads(f.read_text(encoding="utf-8"))
         except json.JSONDecodeError as e:
@@ -90,8 +114,11 @@ def check_hooks() -> None:
 
 
 def run_hook(name: str, payload: str) -> int:
-    cmd = json.loads((KIRO / "hooks" / f"{name}.json").read_text(encoding="utf-8"))["hooks"][0]["action"]["command"]
-    return subprocess.run(["sh", "-c", cmd], input=payload, text=True, capture_output=True).returncode
+    ide = json.loads((KIRO / "hooks" / f"{name}.kiro.hook").read_text(encoding="utf-8"))["then"]["command"]
+    v2 = json.loads((COMPAT / f"{name}.json").read_text(encoding="utf-8"))["hooks"][0]["action"]["command"]
+    if ide != v2:
+        errors.append(f"hook {name}: the .kiro.hook and Kiro CLI V2 commands differ")
+    return subprocess.run(["sh", "-c", ide], input=payload, text=True, capture_output=True).returncode
 
 
 def check_hook_behaviour() -> None:
@@ -144,7 +171,41 @@ def check_names() -> None:
             errors.append(f"{f.relative_to(ROOT)}: names the client, app or people the kit was generalised from")
 
 
-for check in (check_agents, check_hooks, check_hook_behaviour, check_steering, check_names):
+def check_harness() -> None:
+    import tempfile
+    harness = str(KIRO / "harness" / "qz-harness.js")
+    with tempfile.TemporaryDirectory() as tmp:
+        def run(*args: str, stdin: str = "{}") -> subprocess.CompletedProcess:
+            return subprocess.run(["node", harness, *args], input=stdin, text=True, capture_output=True, cwd=tmp)
+        run("turn", stdin='{"prompt":"run smoke"}')
+        run("tool", stdin='{"tool_name":"shell","tool_input":{"command":"export APP_USER_PASSWORD=hunter2secret; npm run test:android"}}')
+        run("stop")
+        log = "".join(p.read_text() for p in (Path(tmp) / ".kiro" / "harness" / "audit").glob("*.jsonl"))
+        if "hunter2secret" in log or "run smoke" in log:
+            errors.append("harness: the audit log kept a secret or prompt text")
+        if log.count("\n") != 4:
+            errors.append(f"harness: expected 4 audit events, got {log.count(chr(10))}")
+    r = subprocess.run(["node", harness, "budget", "--max", "6000"], text=True, capture_output=True, cwd=ROOT / "kit")
+    if r.returncode != 0:
+        errors.append(f"harness budget: {r.stderr.strip() or r.stdout.strip()}")
+
+
+def check_plugin() -> None:
+    plugin = ROOT / "kit" / "aidlc-plugin" / "qz-mobile-test"
+    manifest = json.loads((plugin / ".aidlc-plugin" / "plugin.json").read_text(encoding="utf-8"))
+    name = manifest.get("name")
+    if name != plugin.name or name.startswith("aidlc") or not re.fullmatch(r"\d+\.\d+\.\d+", manifest.get("version", "")):
+        errors.append("plugin: name must match its folder, not start with aidlc, and version must be semver")
+    for key, sub in manifest["aidlc"]["contributes"].items():
+        if (sub != "contributions/" if key == "overlays" else sub != f"{key}/") or not (plugin / sub).is_dir():
+            errors.append(f"plugin: contributes.{key} must be the canonical path and exist")
+    for f in list((plugin / "agents").glob("*.md")) + list((plugin / "contributions").rglob("*.md")):
+        fm = frontmatter(f.read_text(encoding="utf-8")) or {}
+        if fm.get("plugin") != name:
+            errors.append(f"plugin: {f.relative_to(plugin)} must say plugin: {name}")
+
+
+for check in (check_agents, check_hooks, check_hook_behaviour, check_steering, check_harness, check_plugin, check_names):
     check()
 if errors:
     print("FAIL\n" + "\n".join(f"  - {e}" for e in errors))

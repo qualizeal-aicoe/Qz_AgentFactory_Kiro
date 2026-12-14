@@ -1,0 +1,17 @@
+{
+  "version": "1.0.0",
+  "enabled": true,
+  "name": "typecheck-on-save",
+  "description": "Runs tsc --noEmit after a .ts file under mobile/src or mobile/config is saved.",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "mobile/src/**/*.ts",
+      "mobile/config/**/*.ts"
+    ]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "cd mobile && npx tsc --noEmit -p tsconfig.json"
+  }
+}

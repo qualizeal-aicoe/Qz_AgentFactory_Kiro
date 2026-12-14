@@ -7,7 +7,7 @@ need to use and extend it.
 |---|---|---|
 | **Steering** | `.kiro/steering/*.md` | The team's standards, written once: how we write Gherkin, the locator policy, how we triage. Agents read them instead of being told each time. |
 | **Custom agents** | `.kiro/agents/*.md` | A role with a prompt, the tools it may use, the steering it reads, and permission rules on what it may write and run. |
-| **Hooks** | `.kiro/hooks/*.json` | Automatic checks: on save (type check, dry run, fixed sleeps), before a tool runs (secrets, app builds), after a run (summary). |
+| **Hooks** | `.kiro/hooks/*.kiro.hook` | Automatic checks: on save (type check, dry run, fixed sleeps), before a tool runs (secrets, app builds), after a run (summary), and an audit of every prompt, write and command. |
 | **Specs** | `.kiro/specs/<feature>/` | `requirements.md`, `design.md`, `tasks.md`: the plan a person approves before test code is written. |
 | **MCP servers** | `.kiro/settings/mcp.json` | Extra tools. Here: the Appium MCP server, so an agent can read a live page source while authoring or healing. |
 
