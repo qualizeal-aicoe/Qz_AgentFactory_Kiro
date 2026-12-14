@@ -1,0 +1,80 @@
+# Runs the scenarios on a cloud device farm: the smoke tier on pull requests, the full regression matrix every night,
+# and either one on demand (Actions tab > mobile-farm > Run workflow). Devices come from mobile/devices/matrix.json.
+#
+# Set these once, in the repository's Settings > Secrets and variables > Actions:
+#   secrets   FARM_USER, FARM_KEY        the farm account (a service account, not a person's)
+#             FARM_APP_ID                the uploaded build (bs://..., storage:..., lt://...); a run can override it
+#             APP_USER_EMAIL, APP_USER_PASSWORD   the test account the scenarios sign in with
+#   variable  FARM                       browserstack (default), saucelabs or lambdatest
+# From the QualiZeal Agent Factory for Kiro.
+name: mobile-farm
+
+on:
+  pull_request:
+    paths: ["mobile/**"]
+  schedule:
+    - cron: "30 1 * * *"   # nightly, 01:30 UTC
+  workflow_dispatch:
+    inputs:
+      tier:
+        description: "smoke or regression"
+        default: smoke
+        type: choice
+        options: [smoke, regression]
+      tags:
+        description: "Cucumber tag expression (optional), e.g. @sign-in"
+        required: false
+      app_id:
+        description: "Uploaded build to test (optional; defaults to the FARM_APP_ID secret)"
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-farm-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  farm:
+    # Pull requests from forks get no secrets, so skip them rather than fail.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      FARM: ${{ vars.FARM || 'browserstack' }}
+      FARM_TIER: ${{ github.event_name == 'schedule' && 'regression' || inputs.tier || 'smoke' }}
+      FARM_USER: ${{ secrets.FARM_USER }}
+      FARM_KEY: ${{ secrets.FARM_KEY }}
+      FARM_APP_ID: ${{ inputs.app_id || secrets.FARM_APP_ID }}
+      APP_USER_EMAIL: ${{ secrets.APP_USER_EMAIL }}
+      APP_USER_PASSWORD: ${{ secrets.APP_USER_PASSWORD }}
+      CUCUMBER_TAGS: ${{ inputs.tags || (github.event_name == 'schedule' && '@regression' || '@smoke') }}
+      NO_OPEN: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - name: Run on the farm
+        run: npm run test:farm
+      - name: Summary
+        if: always()
+        run: node scripts/summarise-results.js >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Keep the reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-reports-${{ env.FARM_TIER }}-${{ github.run_number }}
+          path: |
+            mobile/reports/
+            mobile/screenshots/
+          retention-days: 14
+          if-no-files-found: ignore

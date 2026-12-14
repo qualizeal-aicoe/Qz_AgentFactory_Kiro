@@ -1,0 +1,38 @@
+{
+  "title": "QualiZeal Agent Factory for Kiro: mobile testing",
+  "short": "Agent Factory · Mobile",
+  "description": "Kiro agents, steering, hooks and specs for mobile test automation on Android and iOS, with a starter framework, workflows, a learning path and hands-on labs for the QualiZeal mobile testing team.",
+  "repo_url": "https://github.com/qualizeal-aicoe/Qz_AgentFactory_Kiro",
+  "nav": [
+    {"section": "Start here", "pages": [
+      {"file": "index.md", "nav": "Home", "title": "Agent Factory for Kiro: mobile testing"},
+      {"file": "getting-started/concepts.md", "nav": "How the factory works"},
+      {"file": "getting-started/quickstart.md", "nav": "Quickstart: 30 minutes"},
+      {"file": "getting-started/adopt-existing.md", "nav": "Bring an existing project"},
+      {"file": "getting-started/first-day.md", "nav": "Your first day"}
+    ]},
+    {"section": "Learn", "pages": [
+      {"file": "learning/learning-path.md", "nav": "Learning path"},
+      {"file": "learning/exercises.md", "nav": "Hands-on labs"},
+      {"file": "learning/cheatsheet.md", "nav": "Prompt cheat sheet"}
+    ]},
+    {"section": "Agents", "pages": [
+      {"file": "agents/catalogue.md", "nav": "The seven agents"},
+      {"file": "agents/source.md", "nav": "The agent files, as shipped"}
+    ]},
+    {"section": "Workflows", "pages": [
+      {"file": "workflows/story-to-tests.md", "nav": "A story to automated tests"},
+      {"file": "workflows/run-triage-heal.md", "nav": "Run, triage, heal"},
+      {"file": "workflows/devices-and-ci.md", "nav": "Devices, farms and CI"},
+      {"file": "workflows/guardrails.md", "nav": "Guardrails and governance"}
+    ]},
+    {"section": "Reference", "pages": [
+      {"file": "reference/steering.md", "nav": "Steering files"},
+      {"file": "reference/hooks.md", "nav": "Hooks"},
+      {"file": "reference/framework.md", "nav": "The starter framework"},
+      {"file": "reference/troubleshooting.md", "nav": "Troubleshooting"},
+      {"file": "reference/faq.md", "nav": "FAQ"},
+      {"file": "reference/glossary.md", "nav": "Glossary"}
+    ]}
+  ]
+}

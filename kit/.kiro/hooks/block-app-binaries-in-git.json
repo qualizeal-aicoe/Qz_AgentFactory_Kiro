@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Keep app builds out of git",
+      "trigger": "PreToolUse",
+      "description": "Blocks a shell command that would stage or commit app builds (.apk, .aab, .ipa, .app) or report and screenshot folders.",
+      "matcher": "shell",
+      "action": {
+        "type": "command",
+        "command": "if grep -Eq 'git (add|commit)[^\\n]*(\\.apk|\\.aab|\\.ipa|\\.app([\\\"/ ]|$)|apps/|reports/|screenshots/| -A| --all| \\.( |\\\"|$))'; then echo 'Blocked: app builds, reports and screenshots never go into git, and agents do not stage everything. Ask the user to choose the files to commit.' >&2; exit 2; fi; exit 0"
+      },
+      "timeout": 10
+    }
+  ]
+}

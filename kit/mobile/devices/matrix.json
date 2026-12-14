@@ -1,0 +1,10 @@
+{
+  "$comment": "Device matrix. tier 'smoke' runs on every pull request, 'regression' nightly. farm: local | browserstack | saucelabs | lambdatest. Replace with devices from your app's usage data.",
+  "devices": [
+    { "platform": "Android", "osVersion": "14.0", "deviceName": "Google Pixel 8", "tier": "smoke", "farm": "browserstack" },
+    { "platform": "iOS", "osVersion": "17", "deviceName": "iPhone 15", "tier": "smoke", "farm": "browserstack" },
+    { "platform": "Android", "osVersion": "11.0", "deviceName": "Samsung Galaxy A52", "tier": "regression", "farm": "browserstack" },
+    { "platform": "iOS", "osVersion": "16", "deviceName": "iPhone SE 2022", "tier": "regression", "farm": "browserstack" },
+    { "platform": "Android", "osVersion": "13.0", "deviceName": "Samsung Galaxy Tab S8", "tier": "regression", "farm": "browserstack" }
+  ]
+}

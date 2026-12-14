@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "appium": {
+      "command": "npx",
+      "args": ["-y", "appium-mcp@latest"],
+      "env": {
+        "APPIUM_HOST": "127.0.0.1",
+        "APPIUM_PORT": "4723"
+      },
+      "disabled": true
+    }
+  }
+}
