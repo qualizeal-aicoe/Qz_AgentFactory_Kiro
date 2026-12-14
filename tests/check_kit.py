@@ -68,9 +68,9 @@ def check_agents() -> None:
                 errors.append(f"{f.name}: missing {key}")
         if fm.get("name") != f.stem:
             errors.append(f"{f.name}: name '{fm.get('name')}' differs from the file name")
-        for res in re.findall(r"file://\.kiro/([\w./-]+)", fm["_raw"]):
-            if not (KIRO / res).exists():
-                errors.append(f"{f.name}: resource .kiro/{res} does not exist")
+        for res in re.findall(r"file://([\w./-]+)", fm["_raw"]):
+            if not (KIRO.parent / res).exists():
+                errors.append(f"{f.name}: resource {res} does not exist")
         if "fs_write" not in fm["_raw"]:
             errors.append(f"{f.name}: no fs_write rule (every agent states what it may write)")
 
@@ -190,6 +190,23 @@ def check_harness() -> None:
         errors.append(f"harness budget: {r.stderr.strip() or r.stdout.strip()}")
 
 
+def check_a11y() -> None:
+    """The a11y checker flags an unnamed, too-small Android control and passes a good one."""
+    import tempfile
+    script = ROOT / "kit" / "mobile" / "scripts" / "a11y-check.js"
+    bad = '<hierarchy><node class="x.ImageButton" resource-id="id/close" clickable="true" bounds="[0,0][60,60]"/></hierarchy>'
+    good = '<hierarchy><node class="x.Button" text="Sign in" clickable="true" bounds="[0,0][400,160]"/></hierarchy>'
+    with tempfile.TemporaryDirectory() as tmp:
+        for name, xml, want in (("bad", bad, 1), ("good", good, 0)):
+            f = Path(tmp) / f"{name}.xml"
+            f.write_text(xml, encoding="utf-8")
+            r = subprocess.run(["node", str(script), str(f), "--json"], text=True, capture_output=True)
+            if r.returncode != want:
+                errors.append(f"a11y-check: {name} sample exited {r.returncode}, expected {want}")
+            elif name == "bad" and {i["rule"] for i in json.loads(r.stdout)["issues"]} != {"no-accessible-name", "small-touch-target"}:
+                errors.append("a11y-check: bad sample did not report both rules")
+
+
 def check_plugin() -> None:
     plugin = ROOT / "kit" / "aidlc-plugin" / "qz-mobile-test"
     manifest = json.loads((plugin / ".aidlc-plugin" / "plugin.json").read_text(encoding="utf-8"))
@@ -205,9 +222,9 @@ def check_plugin() -> None:
             errors.append(f"plugin: {f.relative_to(plugin)} must say plugin: {name}")
 
 
-for check in (check_agents, check_hooks, check_hook_behaviour, check_steering, check_harness, check_plugin, check_names):
+for check in (check_agents, check_hooks, check_hook_behaviour, check_steering, check_harness, check_a11y, check_plugin, check_names):
     check()
 if errors:
     print("FAIL\n" + "\n".join(f"  - {e}" for e in errors))
     sys.exit(1)
-print("PASS: agents, hooks, steering and names checked")
+print("PASS: agents, hooks, steering, harness, a11y, plugin and names checked")

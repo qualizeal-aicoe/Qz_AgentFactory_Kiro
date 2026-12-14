@@ -31,7 +31,7 @@ accounts, not real customer accounts.
 An optional server that lets an agent drive a live Appium session (inspect a screen, try a locator). It ships
 disabled. Turn it on when you want the healer to try candidates against a running app, and only on your machine.
 
-**Why seven agents and not one?**
+**Why eight agents and not one?**
 Each has one job, the context it needs for that job, and permissions that fit it. A reviewer that cannot write
 cannot "fix" what it was asked to review; a healer that can only touch page objects cannot hide an app bug by
 changing an expected value.

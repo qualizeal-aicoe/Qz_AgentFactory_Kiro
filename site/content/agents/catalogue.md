@@ -1,4 +1,4 @@
-# The seven agents
+# The eight agents
 
 Each agent has one job, reads only the steering for that job, and may write only where that job lives. Pick it in
 Kiro's agent picker (or `/agent` in the CLI). The files themselves are on [The agent files, as shipped](source.md).
@@ -12,6 +12,7 @@ Kiro's agent picker (or `/agent` in the CLI). The files themselves are on [The a
 | [failure-analyst](#failure-analyst) | Classify failures with evidence | nothing | re-run failed scenarios | locator-healer, you |
 | [locator-healer](#locator-healer) | Fix locators and waits, prove it | page objects, `flows.ts`, heal log | `npm run test:*`, `check` | test-runner |
 | [device-farm-engineer](#device-farm-engineer) | Device matrix, farm configs, CI | `mobile/config/**`, `mobile/devices/**`, `.github/workflows/mobile-*.yml` | `check`, device lists | you (secrets, cost) |
+| [exploratory-tester](#exploratory-tester) | Explore as a persona, reproduce a bug, follow a feature | `mobile/reports/exploratory/**` | `adb` input, screenshots and page dumps; `simctl` screenshots | test-author (regression candidates), you (defects) |
 
 No agent may commit or push, delete files, or write a real secret (the [hooks](../reference/hooks.md) block it too).
 
@@ -83,3 +84,17 @@ Keeps `mobile/devices/matrix.json`, generates farm configs from the shared confi
 start paid farm sessions; you run the first one.
 
 **Try:** "Set up LambdaTest with the smoke tier and a nightly regression workflow."
+
+## exploratory-tester
+
+**Use it when** a build is ready for a human look and you want what no scripted scenario checks: a confusing screen,
+text cut off at a large font size, a mirrored layout in Arabic, a button the screen reader cannot name.
+
+It plays one persona from `mobile/devices/personas.json` (locale, text size, theme, goal) on one device with the app
+already open, takes a screenshot after every action, stops at about 30 actions, and writes `report.md` and
+`findings.json` to `mobile/reports/exploratory/<persona>/`. Missions: **explore** (default), **feature** (one feature
+end to end), **reproduce** (a bug report: yes, no or unclear), **improve** (UX suggestions). It cannot clear app data,
+reinstall, touch test code or use git. Each confirmed major or blocker finding goes to test-author as a regression
+candidate. See [Explore with personas](../workflows/exploratory.md).
+
+**Try:** "Persona omar, mission explore." or "Persona asha, mission reproduce `docs/bugs/1234.md`."

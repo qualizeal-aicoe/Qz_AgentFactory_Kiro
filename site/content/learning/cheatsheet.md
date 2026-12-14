@@ -21,6 +21,9 @@ Short prompts work because the steering carries the rules. Pick the agent first,
 | Heal one screen | locator-healer | "SignInPage.signInButton no longer matches. Heal it from the latest FAIL xml." |
 | Add a farm | device-farm-engineer | "Add Sauce Labs with the smoke tier from matrix.json." |
 | Change the matrix | device-farm-engineer | "Our analytics say Android 12–15 and iOS 17–18. Update the matrix." |
+| Explore a build | exploratory-tester | "Persona lena, mission explore." |
+| Check a bug report | exploratory-tester | "Persona asha, mission reproduce docs/bugs/1234.md." |
+| Accessibility of a screen | (you) | `npm run a11y -- screenshots/FAIL_x.xml` |
 
 ## Phrases that help
 

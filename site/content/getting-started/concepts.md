@@ -11,7 +11,7 @@ need to use and extend it.
 | **Specs** | `.kiro/specs/<feature>/` | `requirements.md`, `design.md`, `tasks.md`: the plan a person approves before test code is written. |
 | **MCP servers** | `.kiro/settings/mcp.json` | Extra tools. Here: the Appium MCP server, so an agent can read a live page source while authoring or healing. |
 
-## Why seven agents and not one
+## Why eight agents and not one
 
 One agent that can do everything can also break everything. Splitting by job gives three things:
 

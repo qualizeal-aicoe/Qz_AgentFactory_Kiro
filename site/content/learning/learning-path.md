@@ -6,7 +6,7 @@ check, skip it.
 
 | Phase | You will | Time |
 |---|---|---|
-| [1. The idea](#1-the-idea) | Explain steering, agents, hooks and specs, and why the kit splits work into seven agents | 30 minutes |
+| [1. The idea](#1-the-idea) | Explain steering, agents, hooks and specs, and why the kit splits work into eight agents | 30 minutes |
 | [2. Set up](#2-set-up) | Have the kit in a repo with the checks passing | 30 minutes |
 | [3. Write tests with agents](#3-write-tests-with-agents) | Take a story through a spec to reviewed, passing tests | Half a day |
 | [4. Keep tests healthy](#4-keep-tests-healthy) | Triage a red run and heal it with evidence | Half a day |
@@ -16,7 +16,7 @@ check, skip it.
 
 **You will** be able to say what each Kiro building block does and why the agents are split by job.
 
-- **Read** [How the factory works](../getting-started/concepts.md) and [The seven agents](../agents/catalogue.md).
+- **Read** [How the factory works](../getting-started/concepts.md) and [The eight agents](../agents/catalogue.md).
 - **Read** one steering file end to end: `page-objects.md`. Notice it is rules, not code.
 
 !!! success "You are done when"

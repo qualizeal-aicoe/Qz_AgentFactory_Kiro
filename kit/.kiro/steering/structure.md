@@ -15,8 +15,8 @@ All test code lives in `mobile/`. Run every command from `mobile/`.
 │   └── settings/     mcp.json (Appium MCP server; secrets only as ${VAR})
 └── mobile/
     ├── config/        wdio.shared.conf.ts, wdio.android.conf.ts, wdio.ios.conf.ts, wdio.farm.conf.ts
-    ├── devices/       matrix.json (device matrix per tier and farm)
-    ├── scripts/       run-android.js / run-ios.js / run-farm.js, cli-args.js, app-paths.js, summarise-results.js, lint-sleeps.js
+    ├── devices/       matrix.json (device matrix per tier and farm), personas.json (exploratory personas)
+    ├── scripts/       run-android.js / run-ios.js / run-farm.js, cli-args.js, app-paths.js, summarise-results.js, lint-sleeps.js, a11y-check.js
     ├── src/
     │   ├── features/*.feature            Gherkin scenarios
     │   ├── steps/*.steps.ts              step definitions

@@ -2,7 +2,7 @@
 
 # Agents write, run and heal the tests. You decide what ships.
 
-The QualiZeal Agent Factory for Kiro gives the mobile testing team seven Kiro agents, the steering that teaches them our
+The QualiZeal Agent Factory for Kiro gives the mobile testing team eight Kiro agents, the steering that teaches them our
 standards, hooks that guard every save and every write, spec templates, and a starter Appium framework for Android and
 iOS. Copy it into a test repository and the agents work the way the team already works, from day one.
 
@@ -26,14 +26,15 @@ scenario. Read [How the factory works](getting-started/concepts.md) for the reas
 <a class="card" href="agents/catalogue.html#failure-analyst"><i>Triage</i><b>failure-analyst</b><span>Classifies each failure from evidence. Never edits.</span></a>
 <a class="card" href="agents/catalogue.html#locator-healer"><i>Heal</i><b>locator-healer</b><span>Fixes locators and waits with evidence, logs every heal, proves it.</span></a>
 <a class="card" href="agents/catalogue.html#device-farm-engineer"><i>Scale</i><b>device-farm-engineer</b><span>Device matrix, cloud farm configs and CI workflows.</span></a>
+<a class="card" href="agents/catalogue.html#exploratory-tester"><i>Explore</i><b>exploratory-tester</b><span>Plays a persona on a device, finds what no script checks, turns bugs into regression candidates.</span></a>
 </div>
 
 ## What is in the kit
 
 | Folder | What it holds |
 |---|---|
-| `kit/.kiro/agents/` | The seven agents: prompt, tools, the steering each reads, and what each may write and run |
-| `kit/.kiro/steering/` | 15 steering files: product, tech, structure, secrets, credit discipline, Gherkin, page objects, triage, healing, planning, devices, and run procedures |
+| `kit/.kiro/agents/` | The eight agents: prompt, tools, the steering each reads, and what each may write and run |
+| `kit/.kiro/steering/` | 16 steering files: product, tech, structure, secrets, credit discipline, Gherkin, page objects, triage, healing, planning, devices, exploratory testing, and run procedures |
 | `kit/.kiro/hooks/` | Type check and Cucumber dry run on save, a fixed-sleep check, a secret guard, an app-binary guard, a post-run summary, and four audit hooks (Kiro IDE / CLI v3 format; Kiro CLI V2 copies in `kit/compat/`) |
 | `kit/.kiro/harness/` | The harness: audit trail, usage report and context budget (`qz-harness.js`) |
 | `kit/aidlc-plugin/qz-mobile-test/` | The same practice as an AI-DLC 2.12 plugin, for teams running AI-DLC |
@@ -47,7 +48,7 @@ scenario. Read [How the factory works](getting-started/concepts.md) for the reas
 | What clients ask for | Where the kit answers it |
 |---|---|
 | **Fewer credits for the same work** | Lean always-on context with a CI-checked budget, digests instead of raw logs, the smallest run first: [Credit optimisation](workflows/credit-optimization.md) |
-| **Orchestration** | Seven single-job agents handing over at human gates, or AI-DLC's conductor with our plugin: [Harness](workflows/harness.md) |
+| **Orchestration** | Eight single-job agents handing over at human gates, or AI-DLC's conductor with our plugin: [Harness](workflows/harness.md) |
 | **Observability** | An audit trail of every prompt, write and command, and a usage report per person, agent and tool: [Harness](workflows/harness.md#observability) |
 | **Safety and governance** | Permission rules per agent, blocking hooks, gates only a person passes: [Guardrails](workflows/guardrails.md) |
 | **Accountability** | Each event names the person and branch; each heal and triage is logged with its evidence |
@@ -57,6 +58,6 @@ scenario. Read [How the factory works](getting-started/concepts.md) for the reas
 <div class="cards">
 <a class="card" href="getting-started/quickstart.html"><i>15–30 min</i><b>Quickstart</b><span>Copy the kit into a repo, open it in Kiro, run your first agent.</span></a>
 <a class="card" href="getting-started/adopt-existing.html"><i>An hour</i><b>Bring an existing project</b><span>Already have tests and a .kiro folder? Map them onto the kit.</span></a>
-<a class="card" href="learning/exercises.html"><i>Labs</i><b>Hands-on labs</b><span>Seven exercises, each with a clear "you are done when".</span></a>
+<a class="card" href="learning/exercises.html"><i>Labs</i><b>Hands-on labs</b><span>Eight exercises, each with a clear "you are done when".</span></a>
 <a class="card" href="reference/troubleshooting.html"><i>Help</i><b>Troubleshooting</b><span>Emulators, simulators, Appium, farms and Kiro itself.</span></a>
 </div>

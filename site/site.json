@@ -52,7 +52,7 @@
       "pages": [
         {
           "file": "agents/catalogue.md",
-          "nav": "The seven agents"
+          "nav": "The eight agents"
         },
         {
           "file": "agents/source.md",
@@ -74,6 +74,10 @@
         {
           "file": "workflows/devices-and-ci.md",
           "nav": "Devices, farms and CI"
+        },
+        {
+          "file": "workflows/exploratory.md",
+          "nav": "Explore with personas"
         },
         {
           "file": "workflows/guardrails.md",

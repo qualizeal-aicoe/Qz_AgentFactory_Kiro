@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "dry-run": "cross-env TS_NODE_TRANSPILE_ONLY=true cucumber-js --dry-run --strict --require-module ts-node/register --require \"src/steps/**/*.ts\" --format summary \"src/features/**/*.feature\"",
     "lint:sleeps": "node scripts/lint-sleeps.js",
+    "a11y": "node scripts/a11y-check.js",
     "results": "node scripts/summarise-results.js",
     "report:extent": "node scripts/open-report.js extent",
     "report:allure": "allure generate reports/allure-results --clean -o reports/allure-report && allure open reports/allure-report",

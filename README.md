@@ -1,6 +1,6 @@
 # Qz Agent Factory for Kiro: mobile testing
 
-Kiro agents, steering, hooks and a harness for the QualiZeal mobile testing team: seven single-job agents that plan,
+Kiro agents, steering, hooks and a harness for the QualiZeal mobile testing team: eight single-job agents that plan,
 write, review, run, triage and heal Appium tests for Android and iOS, with a person at every gate, an audit trail of
 what they did, and a context budget that keeps credit use down. Built in the style of the AI-DLC for in-house kit, and
 ready to run inside [AI-DLC 2.12](https://github.com/awslabs/aidlc-workflows) as a plugin.
@@ -13,7 +13,7 @@ ready to run inside [AI-DLC 2.12](https://github.com/awslabs/aidlc-workflows) as
 | Folder | What it holds |
 |---|---|
 | `kit/.kiro/agents/` | test-planner, test-author, test-reviewer, test-runner, failure-analyst, locator-healer, device-farm-engineer |
-| `kit/.kiro/steering/` | 15 steering files: the app, stack, layout, secrets, credit discipline, and the team's testing rules and playbooks |
+| `kit/.kiro/steering/` | 16 steering files: the app, stack, layout, secrets, credit discipline, and the team's testing rules and playbooks |
 | `kit/.kiro/hooks/` | 10 hooks (Kiro IDE / Kiro CLI v3 format): secret and app-binary guards, checks on save, post-run triage, audit |
 | `kit/.kiro/harness/` | `qz-harness.js`: audit trail, usage report, context budget |
 | `kit/.kiro/specs/` | Spec template and a worked sign-in sample |
@@ -36,3 +36,9 @@ ready to run inside [AI-DLC 2.12](https://github.com/awslabs/aidlc-workflows) as
 
 Edit `kit/` or `site/content/`, then open a pull request. CI runs `tests/check_kit.py`, the framework's
 `npm run check`, and a strict build of the guide.
+
+## Credits
+
+The persona-based exploratory testing (the exploratory-tester agent, its steering, `personas.json` and the
+`npm run a11y` check) is adapted from [mobile-agent-testers](https://github.com/pierridotite/mobile-agent-testers),
+MIT licence. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

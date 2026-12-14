@@ -39,6 +39,7 @@ mobile/
 | `npm run results` | Prints the last run: totals, failures, flaky scenarios |
 | `npm run report:extent` / `report:allure` | Opens the HTML report |
 | `npm run lint:sleeps` | Finds fixed sleeps in page objects, steps and support |
+| `npm run a11y -- <page-source.xml>` | Flags controls with no accessible name and touch targets under 48 dp / 44 pt in a saved page source |
 | `npm run clean` | Deletes `reports/` and `screenshots/` |
 
 `--tags` takes a Cucumber tag expression, `--name` a regular expression on the scenario name. `@manual` is always

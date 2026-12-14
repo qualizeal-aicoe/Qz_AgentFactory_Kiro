@@ -130,8 +130,9 @@ function budget(args) {
     const agentsDir = path.join(KIRO, 'agents');
     for (const f of fs.existsSync(agentsDir) ? fs.readdirSync(agentsDir).filter(x => x.endsWith('.md')) : []) {
         const file = path.join(agentsDir, f);
-        const res = [...frontmatter(file).matchAll(/file:\/\/(\.kiro\/steering\/[\w.-]+\.md)/g)].map(m => path.basename(m[1])).filter(x => !always.includes(x));
-        const extra = res.reduce((a, r) => a + (fs.existsSync(path.join(steeringDir, r)) ? size(path.join(steeringDir, r)) : 0), 0);
+        const res = [...frontmatter(file).matchAll(/file:\/\/([\w./-]+)/g)].map(m => path.join(KIRO, '..', m[1]))
+            .filter(r => !(path.dirname(r) === steeringDir && always.includes(path.basename(r))));
+        const extra = res.reduce((a, r) => a + (fs.existsSync(r) ? size(r) : 0), 0);
         const total = tokens(base + extra + size(file));
         worst = Math.max(worst, total);
         console.log(`  ${f.padEnd(26)} ~${String(total).padStart(5)} tokens before the first message`);

@@ -22,6 +22,7 @@ And one more, outside Kiro: **CI** runs `npm run check` on every pull request, s
 | failure-analyst | Nothing | `npm run test:*` (single-scenario re-runs), `adb` | `git`, `rm` |
 | locator-healer | Page objects, `support/flows.ts`, `reports/heal-log.md` | `npm run check`, `npm run test:*` | Write steps, features or test data; `git commit`, `git push`, `rm` |
 | device-farm-engineer | `mobile/config/**`, `mobile/devices/**`, `.github/workflows/mobile-*.yml` | `npm run check`, device listing | Write `.env`; `curl`, `git commit`, `git push`, `rm` |
+| exploratory-tester | `mobile/reports/exploratory/**` | `adb devices`, `adb -s * shell input *`, screencap, `uiautomator dump`, crash logcat, `xcrun simctl io * screenshot`, `xcrun simctl list` | `pm clear`, `install`, `uninstall`, `simctl erase`/`uninstall`, `rm`, `git`, `curl` |
 
 For a command the rules do not mention, Kiro falls back to its normal approval settings, so keep auto-approve off for these agents.
 

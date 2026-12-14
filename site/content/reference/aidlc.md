@@ -10,7 +10,7 @@ The Agent Factory fits it two ways. Pick one per project.
 
 | | Standalone kit | AI-DLC plus our plugin |
 |---|---|---|
-| Who drives | You, switching between the seven agents | AI-DLC's conductor, stage by stage |
+| Who drives | You, switching between the eight agents | AI-DLC's conductor, stage by stage |
 | Scope | Mobile test work on an existing app | The whole delivery, with mobile testing inside Build and Test |
 | Install | `setup/install-kit.sh` into the test repo | AI-DLC install, then add `kit/aidlc-plugin/qz-mobile-test` |
 | Audit | `.kiro/harness/audit/` | AI-DLC's own audit log, plus ours if the kit is also installed |

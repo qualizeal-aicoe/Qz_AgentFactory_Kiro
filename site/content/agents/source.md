@@ -29,3 +29,7 @@ These are the files in `kit/.kiro/agents/`, included when this guide is built, s
 ## device-farm-engineer
 
 <!-- include: kit/.kiro/agents/device-farm-engineer.md as markdown -->
+
+## exploratory-tester
+
+<!-- include: kit/.kiro/agents/exploratory-tester.md as markdown -->

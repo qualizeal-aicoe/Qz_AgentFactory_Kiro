@@ -1,6 +1,6 @@
 # Hands-on labs
 
-Seven labs, in learning-path order. Each takes 20 to 60 minutes. Do them on a practice repository or a branch.
+Eight labs, in learning-path order. Each takes 20 to 60 minutes. Do them on a practice repository or a branch.
 
 ## Lab 1: make the kit yours
 
@@ -74,3 +74,16 @@ Seven labs, in learning-path order. Each takes 20 to 60 minutes. Do them on a pr
 
 !!! success "You are done when"
     The analyst's triage quotes the failure mode you added.
+
+## Lab 8: explore as a persona
+
+1. Pick a persona in `mobile/devices/personas.json` whose language, text size or theme differs most from yours, and
+   set the device to match (Settings → Display / Accessibility / Language).
+2. Open the app, then ask **exploratory-tester**: "Persona lena, mission explore."
+3. Read `mobile/reports/exploratory/lena/report.md`. Save a page source of one screen it flagged and run
+   `npm run a11y -- <file>.xml`.
+4. Take one major finding to **test-author** as a regression scenario tagged `@regression @found-by-exploration`.
+
+!!! success "You are done when"
+    You have a report with numbered screenshots, an `a11y` result for one screen, and one new scenario that fails
+    while the bug is there.
