@@ -1,0 +1,36 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  kit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: kit/mobile/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Kit checks (agents, hooks, harness, plugin, budget, no client names)
+        run: python -I tests/check_kit.py
+      - name: Starter framework (type check + Cucumber dry run)
+        working-directory: kit/mobile
+        run: |
+          npm ci
+          npm run check
+          npm run lint:sleeps
+      - name: Team guide (strict build)
+        run: |
+          pip install -r site/requirements.txt
+          python -I site/build.py --check

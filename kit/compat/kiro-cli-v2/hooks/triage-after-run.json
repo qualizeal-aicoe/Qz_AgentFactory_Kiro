@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Summarise failures after a test run",
+      "trigger": "PostToolUse",
+      "description": "After a test command finishes, prints the failed scenarios from results.json into the agent's context so it can suggest the failure-analyst. No model call; it only reads the file.",
+      "matcher": "shell",
+      "action": {
+        "type": "command",
+        "command": "if grep -q 'npm run test:'; then cd mobile && node scripts/summarise-results.js --short || true; fi; exit 0"
+      },
+      "timeout": 20
+    }
+  ]
+}

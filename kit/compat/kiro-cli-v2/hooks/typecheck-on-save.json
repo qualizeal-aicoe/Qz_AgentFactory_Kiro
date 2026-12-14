@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Type-check mobile TypeScript on save",
+      "trigger": "PostFileSave",
+      "description": "Runs tsc --noEmit after a .ts file under mobile/src or mobile/config is saved.",
+      "matcher": "mobile/(src|config)/.*\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "cd mobile && npx tsc --noEmit -p tsconfig.json"
+      },
+      "timeout": 120
+    }
+  ]
+}

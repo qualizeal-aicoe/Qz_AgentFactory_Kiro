@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Flag fixed sleeps in page objects and steps",
+      "trigger": "PostFileSave",
+      "description": "Reports browser.pause / driver.pause / setTimeout sleeps added without a 'why:' comment on the same line, so flaky waits are caught at save time.",
+      "matcher": "mobile/src/(pageobjects|steps|support)/.*\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "cd mobile && node scripts/lint-sleeps.js"
+      },
+      "timeout": 20
+    }
+  ]
+}

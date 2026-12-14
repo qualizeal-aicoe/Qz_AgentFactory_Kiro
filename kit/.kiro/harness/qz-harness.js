@@ -1,0 +1,148 @@
+#!/usr/bin/env node
+/**
+ * QualiZeal Agent Factory harness: the audit trail, the usage report and the context budget for the mobile kit.
+ * Hooks call it with the event Kiro sends on stdin (JSON); people call `report` and `budget` themselves.
+ *
+ *   node .kiro/harness/qz-harness.js session|turn|tool|done|stop     (from hooks; never blocks: exit 0)
+ *   node .kiro/harness/qz-harness.js report [--days 7] [--json]       who did what, with which agent, how much
+ *   node .kiro/harness/qz-harness.js budget [--max 6000]              tokens every chat pays before you type
+ *
+ * The audit log is one JSON line per event in .kiro/harness/audit/YYYY-MM-DD.jsonl (gitignored by default; ship it
+ * to your log store from CI if your client needs it kept). It never stores prompt text or file contents: a prompt is
+ * kept as its length and SHA-256, a command with anything that looks like a secret masked.
+ */
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { execSync } = require('child_process');
+
+const ROOT = process.cwd();
+const KIRO = path.join(ROOT, '.kiro');
+const AUDIT = path.join(KIRO, 'harness', 'audit');
+const STATE = path.join(KIRO, 'harness', '.session.json');
+const SECRET = /((?:PASSWORD|SECRET|TOKEN|_KEY|ACCESS_KEY|AUTHORIZATION)[A-Z0-9_]*["']?\s*[:=]\s*)("[^"]*"|'[^']*'|\S+)/gi;
+
+const mask = s => String(s ?? '').replace(SECRET, '$1***').replace(/AKIA[0-9A-Z]{16}/g, 'AKIA***').slice(0, 300);
+const sha = s => crypto.createHash('sha256').update(String(s)).digest('hex').slice(0, 16);
+const tokens = chars => Math.round(chars / 4);   // rough: ~4 characters per token for English and code
+
+function sh(cmd) { try { return execSync(cmd, { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return ''; } }
+function readStdin() {
+    if (process.stdin.isTTY) return {};
+    try { const raw = fs.readFileSync(0, 'utf-8'); return raw.trim() ? JSON.parse(raw) : {}; } catch { return {}; }
+}
+function actor() { return process.env.QZ_ACTOR || sh('git config user.name') || process.env.USER || process.env.USERNAME || 'unknown'; }
+function session() {
+    try { return JSON.parse(fs.readFileSync(STATE, 'utf-8')); } catch { return null; }
+}
+function write(entry) {
+    fs.mkdirSync(AUDIT, { recursive: true });
+    const line = JSON.stringify({ ts: new Date().toISOString(), ...entry }) + '\n';
+    fs.appendFileSync(path.join(AUDIT, `${entry.ts?.slice(0, 10) ?? new Date().toISOString().slice(0, 10)}.jsonl`), line);
+}
+function target(input) {
+    const t = input.tool_input ?? {};
+    return mask(t.command ?? t.path ?? t.file_path ?? t.paths ?? t.query ?? '');
+}
+
+function onEvent(kind) {
+    const input = readStdin();
+    let s = session();
+    const isNew = kind === 'session' || !s;
+    if (isNew) {
+        s = { id: crypto.randomUUID(), started: new Date().toISOString(), actor: actor(), branch: sh('git rev-parse --abbrev-ref HEAD'), turns: 0, tools: 0 };
+        write({ event: 'session-start', session: s.id, actor: s.actor, branch: s.branch, agent: input.agent_name ?? process.env.KIRO_AGENT ?? null });
+    }
+    if (kind === 'turn') {
+        s.turns++;
+        const prompt = input.prompt ?? input.user_prompt ?? '';
+        write({ event: 'human-turn', session: s.id, actor: s.actor, prompt_chars: prompt.length, prompt_sha: prompt ? sha(prompt) : null });
+    } else if (kind === 'tool' || kind === 'done') {
+        if (kind === 'tool') s.tools++;
+        const resp = input.tool_response ?? {};
+        write({ event: kind === 'tool' ? 'tool-call' : 'tool-result', session: s.id, actor: s.actor, tool: input.tool_name ?? null, target: target(input),
+                ...(kind === 'done' ? { ok: resp.success ?? (resp.exit_code === undefined ? null : resp.exit_code === 0) } : {}) });
+    } else if (kind === 'stop') {
+        write({ event: 'agent-stop', session: s.id, actor: s.actor, turns: s.turns, tool_calls: s.tools, minutes: Math.round((Date.now() - Date.parse(s.started)) / 60000) });
+    }
+    fs.mkdirSync(path.dirname(STATE), { recursive: true });
+    if (kind === 'stop') fs.rmSync(STATE, { force: true });   // the next prompt starts a new session
+    else fs.writeFileSync(STATE, JSON.stringify(s));
+    if (isNew) {
+        // Kept short on purpose: this text goes into every chat's context.
+        const last = path.join(ROOT, 'mobile', 'reports', 'results', 'results.json');
+        if (fs.existsSync(last)) {
+            try {
+                const r = JSON.parse(fs.readFileSync(last, 'utf-8'));
+                const sc = r.scenarios ?? [];
+                const failed = sc.filter(x => x.status === 'failed').length;
+                console.log(`Last mobile run: ${sc.length} scenarios, ${failed} failed. Details: npm run results (in mobile/).`);
+            } catch { /* no summary is fine */ }
+        }
+    }
+    process.exit(0);
+}
+
+function readAudit(days) {
+    if (!fs.existsSync(AUDIT)) return [];
+    const since = Date.now() - days * 86400000;
+    return fs.readdirSync(AUDIT).filter(f => f.endsWith('.jsonl')).sort()
+        .flatMap(f => fs.readFileSync(path.join(AUDIT, f), 'utf-8').split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch { return null; } }))
+        .filter(e => e && Date.parse(e.ts) >= since);
+}
+
+function report(args) {
+    const days = Number(args[args.indexOf('--days') + 1]) || 7;
+    const ev = readAudit(days);
+    const by = (key, filter = () => true) => ev.filter(filter).reduce((m, e) => (m[e[key] ?? '-'] = (m[e[key] ?? '-'] ?? 0) + 1, m), {});
+    const sessions = ev.filter(e => e.event === 'agent-stop');
+    const out = {
+        days, events: ev.length,
+        sessions: new Set(ev.map(e => e.session)).size,
+        human_turns_by_actor: by('actor', e => e.event === 'human-turn'),
+        tool_calls_by_tool: by('tool', e => e.event === 'tool-call'),
+        failed_tool_results: ev.filter(e => e.event === 'tool-result' && e.ok === false).length,
+        test_runs: ev.filter(e => e.event === 'tool-call' && /npm run test:/.test(e.target)).length,
+        avg_turns_per_session: sessions.length ? +(sessions.reduce((a, s) => a + s.turns, 0) / sessions.length).toFixed(1) : 0,
+        avg_tool_calls_per_session: sessions.length ? +(sessions.reduce((a, s) => a + s.tool_calls, 0) / sessions.length).toFixed(1) : 0,
+    };
+    if (args.includes('--json')) { console.log(JSON.stringify(out, null, 2)); return; }
+    console.log(`Agent Factory usage, last ${days} days: ${out.sessions} sessions, ${out.events} events`);
+    console.log(`  Human turns by person: ${JSON.stringify(out.human_turns_by_actor)}`);
+    console.log(`  Tool calls by tool:    ${JSON.stringify(out.tool_calls_by_tool)}`);
+    console.log(`  Test runs: ${out.test_runs}   Failed tool results: ${out.failed_tool_results}`);
+    console.log(`  Per session: ${out.avg_turns_per_session} turns, ${out.avg_tool_calls_per_session} tool calls (each turn and tool call spends credits)`);
+}
+
+function frontmatter(file) {
+    const m = fs.readFileSync(file, 'utf-8').match(/^---\n([\s\S]*?)\n---/);
+    return m ? m[1] : '';
+}
+function budget(args) {
+    const max = Number(args[args.indexOf('--max') + 1]) || 6000;
+    const steeringDir = path.join(KIRO, 'steering');
+    const steering = fs.existsSync(steeringDir) ? fs.readdirSync(steeringDir).filter(f => f.endsWith('.md')) : [];
+    const size = f => fs.statSync(f).size;
+    const always = steering.filter(f => /inclusion:\s*always/.test(frontmatter(path.join(steeringDir, f))));
+    const base = always.reduce((a, f) => a + size(path.join(steeringDir, f)), 0);
+    console.log(`Always-included steering: ~${tokens(base)} tokens (${always.join(', ')})`);
+    let worst = 0;
+    const agentsDir = path.join(KIRO, 'agents');
+    for (const f of fs.existsSync(agentsDir) ? fs.readdirSync(agentsDir).filter(x => x.endsWith('.md')) : []) {
+        const file = path.join(agentsDir, f);
+        const res = [...frontmatter(file).matchAll(/file:\/\/([\w./-]+)/g)].map(m => path.join(KIRO, '..', m[1]))
+            .filter(r => !(path.dirname(r) === steeringDir && always.includes(path.basename(r))));
+        const extra = res.reduce((a, r) => a + (fs.existsSync(r) ? size(r) : 0), 0);
+        const total = tokens(base + extra + size(file));
+        worst = Math.max(worst, total);
+        console.log(`  ${f.padEnd(26)} ~${String(total).padStart(5)} tokens before the first message`);
+    }
+    if (worst > max) { console.error(`Over budget: ${worst} > ${max} tokens. Move rules out of 'always' steering, or split an agent's resources.`); process.exit(1); }
+    console.log(`Within budget (${max} tokens).`);
+}
+
+const [cmd, ...rest] = process.argv.slice(2);
+if (['session', 'turn', 'tool', 'done', 'stop'].includes(cmd)) onEvent(cmd);
+else if (cmd === 'report') report(rest);
+else if (cmd === 'budget') budget(rest);
+else { console.error('Usage: qz-harness.js session|turn|tool|done|stop|report [--days N] [--json]|budget [--max N]'); process.exit(2); }

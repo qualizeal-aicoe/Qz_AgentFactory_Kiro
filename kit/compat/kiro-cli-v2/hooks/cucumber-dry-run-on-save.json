@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Cucumber dry run on save",
+      "trigger": "PostFileSave",
+      "description": "Checks that every Gherkin step has exactly one step definition (no device or Appium needed) when a feature, step or support file is saved.",
+      "matcher": "mobile/src/(features/.*\\.feature|steps/.*\\.ts|support/.*\\.ts)$",
+      "action": {
+        "type": "command",
+        "command": "cd mobile && npm run --silent dry-run"
+      },
+      "timeout": 90
+    }
+  ]
+}

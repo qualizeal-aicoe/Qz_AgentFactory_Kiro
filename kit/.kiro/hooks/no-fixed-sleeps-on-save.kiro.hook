@@ -1,0 +1,18 @@
+{
+  "version": "1.0.0",
+  "enabled": true,
+  "name": "no-fixed-sleeps-on-save",
+  "description": "Reports browser.pause / driver.pause / setTimeout sleeps added without a 'why:' comment on the same line, so flaky waits are caught at save time.",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "mobile/src/pageobjects/**/*.ts",
+      "mobile/src/steps/**/*.ts",
+      "mobile/src/support/**/*.ts"
+    ]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "cd mobile && node scripts/lint-sleeps.js"
+  }
+}

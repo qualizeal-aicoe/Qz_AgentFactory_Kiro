@@ -1,0 +1,4 @@
+# The guide site (site/build.py). Pinned: CI installs exactly these.
+markdown==3.7
+pymdown-extensions==10.12
+pygments==2.18.0

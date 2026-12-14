@@ -1,0 +1,33 @@
+# Runs on every pull request that touches the mobile tests: type check, Cucumber dry run (every step has a definition),
+# and the no-fixed-sleeps rule. No device is needed, so it is fast and free. From the QualiZeal Agent Factory for Kiro.
+name: mobile-checks
+
+on:
+  pull_request:
+    paths: ["mobile/**", ".github/workflows/mobile-*.yml"]
+  push:
+    branches: [main]
+    paths: ["mobile/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - name: Type check and Cucumber dry run
+        run: npm run check
+      - name: No fixed sleeps
+        run: npm run lint:sleeps

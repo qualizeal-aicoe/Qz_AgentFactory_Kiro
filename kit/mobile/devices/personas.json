@@ -1,0 +1,11 @@
+{
+  "$comment": "Personas for the exploratory-tester agent. Each one is a kind of real user on a device set up the way they use it. Replace them with your app's users (analytics: devices, languages, text sizes, accessibility settings). Approach adapted from mobile-agent-testers (MIT, Pierre Raffalli).",
+  "personas": [
+    { "id": "asha", "platform": "android", "profile": "Retired teacher, 68, large text, low patience with jargon.", "goal": "Create an account and complete the main task once without help.", "locale": "en-IN", "device": { "name": "Small phone, Android 11", "avd": "Nexus_5_API_30", "font_scale": 1.3, "theme": "light" } },
+    { "id": "ravi", "platform": "android", "profile": "Student, 21, skips every text, taps fast, dark mode everywhere.", "goal": "Reach the main feature as fast as possible, skipping optional steps.", "locale": "hi-IN", "device": { "name": "Pixel 7, Android 14", "avd": "Pixel_7_API_34", "font_scale": 1.0, "theme": "dark" } },
+    { "id": "lena", "platform": "android", "profile": "Low-vision user, 45, uses the largest text size and TalkBack labels.", "goal": "Complete the main task with the largest font.", "locale": "de-DE", "device": { "name": "Pixel 7, Android 14", "avd": "Pixel_7_API_34", "font_scale": 2.0, "theme": "light" } },
+    { "id": "omar", "platform": "ios", "profile": "Shop owner, 39, reads right to left, uses the app between customers.", "goal": "Finish the main task in short bursts, leaving and coming back.", "locale": "ar-AE", "device": { "name": "iPhone 15", "simulator": "iPhone 15", "content_size": "large", "theme": "light" } },
+    { "id": "mei", "platform": "ios", "profile": "Commuter, 30, one hand on a small phone, largest accessibility text.", "goal": "Complete the main task one-handed.", "locale": "zh-CN", "device": { "name": "iPhone SE (3rd generation)", "simulator": "iPhone SE (3rd generation)", "content_size": "accessibility-extra-extra-extra-large", "theme": "dark" } },
+    { "id": "tom", "platform": "ios", "profile": "Manager, 52, uses a tablet in landscape, expects desktop-like layouts.", "goal": "Do the main task and find the settings, in landscape.", "locale": "en-GB", "device": { "name": "iPad Air", "simulator": "iPad Air (5th generation)", "content_size": "medium", "theme": "light" } }
+  ]
+}
