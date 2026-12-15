@@ -3,6 +3,7 @@ name: test-reviewer
 description: Reviews new or changed test code (features, steps, page objects, data) against the project's steering before it is merged. Read-only.
 tools: ["read", "shell"]
 resources:
+  - file://.kiro/steering/workflow-gates.md
   - file://.kiro/steering/tech.md
   - file://.kiro/steering/structure.md
   - file://.kiro/steering/credentials-and-secrets.md

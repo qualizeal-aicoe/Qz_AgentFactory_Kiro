@@ -101,6 +101,10 @@
           "nav": "Use with AI-DLC 2.12"
         },
         {
+          "file": "reference/plugin-authoring.md",
+          "nav": "Create your own plugin"
+        },
+        {
           "file": "reference/steering.md",
           "nav": "Steering files"
         },

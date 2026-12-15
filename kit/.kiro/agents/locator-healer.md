@@ -4,6 +4,7 @@ description: Heals broken locators and missing waits after an app or OS change, 
 tools: ["read", "write", "shell"]
 includeMcpJson: true
 resources:
+  - file://.kiro/steering/workflow-gates.md
   - file://.kiro/steering/product.md
   - file://.kiro/steering/tech.md
   - file://.kiro/steering/structure.md

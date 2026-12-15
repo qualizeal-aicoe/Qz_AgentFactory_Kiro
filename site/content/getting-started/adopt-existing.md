@@ -28,3 +28,20 @@ hooks and steering, and point them at what you have.
 !!! warning "Before you copy anything from a client repository"
     Client names, app names, URLs, package ids, account variable names and test data stay in the client's repository.
     This kit's CI fails on names it was generalised from, and you should keep a list like it for your client.
+
+## Layer your repository on the kit
+
+Take this repository as the base and add your project on top. Your tests keep working exactly as they do today: the
+kit changes no functional behaviour, and the harness adds only hooks and a script.
+
+1. On GitHub, open this repository and use **Use this template** (or download the `kit/` folder), then copy your
+   existing test project into `mobile/` next to the starter, keeping your own `features/`, `steps/` and `pageobjects/`.
+2. Merge `.gitignore`: keep every line from both files. The harness lines (`.kiro/harness/audit/`, `.session.json`,
+   `checkpoints/`) must stay.
+3. Merge `.kiro/settings/mcp.json`: keep your own servers, and add the Appium entry only if you want live page
+   sources. Secrets stay as `${VAR}`, never values.
+4. Keep your own steering files; where one overlaps a kit file (for example your Gherkin rules), merge the rules into
+   the kit file so each rule lives once.
+5. Open the folder in Kiro and ask any agent: "Compare this repository with the kit's steering and list the gaps,
+   most important first. Ask me everything you need in one message." Fix the gaps by pull request.
+6. Run `python3 tests/check_kit.py` (if you kept it) and `cd mobile && npm run check`.

@@ -3,6 +3,7 @@ name: failure-analyst
 description: Triages failed mobile runs from results.json, screenshots, page sources and Appium logs; classifies each failure and proposes a fix without editing code.
 tools: ["read", "shell"]
 resources:
+  - file://.kiro/steering/workflow-gates.md
   - file://.kiro/steering/product.md
   - file://.kiro/steering/tech.md
   - file://.kiro/steering/structure.md

@@ -3,6 +3,7 @@ name: device-farm-engineer
 description: Sets up and maintains device and cloud farm configuration (local emulators/simulators, BrowserStack, Sauce Labs, LambdaTest, AWS Device Farm) and the device matrix for CI.
 tools: ["read", "write", "shell"]
 resources:
+  - file://.kiro/steering/workflow-gates.md
   - file://.kiro/steering/tech.md
   - file://.kiro/steering/structure.md
   - file://.kiro/steering/credentials-and-secrets.md

@@ -17,7 +17,7 @@ Licensed by QualiZeal: see [LICENSE](LICENSE).
 | Folder | What it holds |
 |---|---|
 | `kit/.kiro/agents/` | test-planner, test-author, test-reviewer, test-runner, failure-analyst, locator-healer, device-farm-engineer |
-| `kit/.kiro/steering/` | 16 steering files: the app, stack, layout, secrets, credit discipline, and the testing rules and playbooks |
+| `kit/.kiro/steering/` | 18 steering files: the app, stack, layout, secrets, credit discipline, and the testing rules and playbooks |
 | `kit/.kiro/hooks/` | 10 hooks (Kiro IDE / Kiro CLI v3 format): secret and app-binary guards, checks on save, post-run triage, audit |
 | `kit/.kiro/harness/` | `qz-harness.js`: audit trail, usage report, context budget |
 | `kit/.kiro/specs/` | Spec template and a worked sign-in sample |

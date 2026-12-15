@@ -4,6 +4,7 @@ description: Writes Cucumber scenarios, step definitions, page objects and test 
 tools: ["read", "write", "shell"]
 includeMcpJson: true
 resources:
+  - file://.kiro/steering/workflow-gates.md
   - file://.kiro/steering/product.md
   - file://.kiro/steering/tech.md
   - file://.kiro/steering/structure.md

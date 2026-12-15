@@ -13,7 +13,7 @@ top says **when** a file is included:
 The agents also load the files they depend on through `resources: file://.kiro/steering/...` in their front matter,
 so a healer always has `locator-healing.md` whatever you type.
 
-## The sixteen files
+## The eighteen files
 
 | File | Inclusion | What it says |
 |---|---|---|
@@ -32,6 +32,8 @@ so a healer always has `locator-healing.md` whatever you type.
 | `run-regression.md` | manual | Run all `@regression` scenarios and report |
 | `rerun-failed-tests.md` | manual | Re-run only what failed last time |
 | `open-report.md` | manual | Open the latest Extent-style or Allure report |
+| `workflow-gates.md` | auto, and in every agent | The flow, exit criteria per stage, one round of questions, evaluate before expensive steps, checkpoints, the decision log |
+| `accessibility-testing.md` | manual | WCAG 2.2 AA scope, the accessibility flow and outputs, the defect-to-guideline map (scaffold) |
 | `exploratory-testing.md` | manual | Persona missions (explore, feature, reproduce, improve), the 30-action budget, the report and findings format, every bug becomes a test |
 
 ## The file you must edit: product.md

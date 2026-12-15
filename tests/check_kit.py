@@ -188,6 +188,13 @@ def check_harness() -> None:
         import shutil
         shutil.copy(KIRO / "harness" / "value.json", Path(tmp) / ".kiro" / "harness" / "value.json")
         run("tool", stdin='{"tool_name":"fs_write","tool_input":{"path":"mobile/src/features/sign-in.feature"}}')
+        run("decision", "--what", "Android only", "--why", "no macOS runner APP_PASSWORD=s3cr3tval", "--q", "iOS?", "--a", "next sprint")
+        w = run("why", "android")
+        if "no macOS runner" not in w.stdout or "s3cr3tval" in w.stdout:
+            errors.append("harness why: decision not found, or a secret was kept")
+        run("checkpoint", "--name", "t1", "--done", "step 1", "--next", "step 2")
+        if "Next: step 2" not in run("resume", "t1").stdout:
+            errors.append("harness resume: checkpoint not restored")
         v = run("value", "--json")
         try:
             val = json.loads(v.stdout)

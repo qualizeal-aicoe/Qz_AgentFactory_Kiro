@@ -3,6 +3,7 @@ name: test-runner
 description: Runs mobile scenarios by tag, name, feature or suite on Android or iOS (local or device farm), then summarises results from the reports.
 tools: ["read", "shell"]
 resources:
+  - file://.kiro/steering/workflow-gates.md
   - file://.kiro/steering/product.md
   - file://.kiro/steering/tech.md
   - file://.kiro/steering/structure.md

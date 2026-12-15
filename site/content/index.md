@@ -35,7 +35,7 @@ scenario. Read [How the factory works](getting-started/concepts.md) for the reas
 | Folder | What it holds |
 |---|---|
 | `kit/.kiro/agents/` | The eight agents: prompt, tools, the steering each reads, and what each may write and run |
-| `kit/.kiro/steering/` | 16 steering files: product, tech, structure, secrets, credit discipline, Gherkin, page objects, triage, healing, planning, devices, exploratory testing, and run procedures |
+| `kit/.kiro/steering/` | 18 steering files: product, tech, structure, secrets, credit discipline, Gherkin, page objects, triage, healing, planning, devices, exploratory testing, workflow gates, accessibility, and run procedures |
 | `kit/.kiro/hooks/` | Type check and Cucumber dry run on save, a fixed-sleep check, a secret guard, an app-binary guard, a post-run summary, and four audit hooks (Kiro IDE / CLI v3 format; Kiro CLI V2 copies in `kit/compat/`) |
 | `kit/.kiro/harness/` | The harness: audit trail, usage report and context budget (`qz-harness.js`) |
 | `kit/aidlc-plugin/qz-mobile-test/` | The same practice as an AI-DLC 2.12 plugin, for teams running AI-DLC |
@@ -48,6 +48,12 @@ scenario. Read [How the factory works](getting-started/concepts.md) for the reas
 
 | What you need | Where the kit delivers it |
 |---|---|
+| **An organised flow** | Plan, author, review, run, triage, heal, with a gate only a person passes: [Workflow gates](workflows/harness.md#orchestration) |
+| **Acceptance-criteria gates** | Each stage has exit criteria the agent checks before handing over; a dry run never counts as a pass |
+| **One round of questions** | Agents list every gap and ask once, then work; answers go into the decision log |
+| **Evaluate, then proceed** | Agents state scope and cost before a full suite, a farm session or a large change, and wait for a yes |
+| **Checkpoint and resume** | Long runs save where they are; a new chat resumes without redoing work: [Harness](workflows/harness.md#checkpoint-and-resume) |
+| **Two-layer observability** | The audit trail says what happened; the decision log says why, with every question and answer: [Harness](workflows/harness.md#decision-log-why-was-this-done) |
 | **Proof of productivity** | `qz-harness.js value` turns the audit log into work produced, hours saved against your baselines, credits per unit of work and run quality: [Harness](workflows/harness.md#value-report) |
 | **Fewer credits for the same work** | Lean always-on context with a CI-checked budget, digests instead of raw logs, the smallest run first: [Credit optimisation](workflows/credit-optimization.md) |
 | **Orchestration** | Eight single-job agents handing over at human gates, or AWS AI-DLC's conductor with the `qz-mobile-test` plugin: [AI-DLC](reference/aidlc.md) |

@@ -7,6 +7,9 @@
  *   node .kiro/harness/qz-harness.js report [--days 7] [--json]       who did what, with which agent, how much
  *   node .kiro/harness/qz-harness.js budget [--max 6000]              tokens every chat pays before you type
  *   node .kiro/harness/qz-harness.js value [--days 30] [--md f.md]    work produced, hours saved, credits, quality
+ *   node .kiro/harness/qz-harness.js decision --what .. --why .. [--q .. --a ..]   log a decision and its reasoning
+ *   node .kiro/harness/qz-harness.js why <words>                      why was this done? search the decision log
+ *   node .kiro/harness/qz-harness.js checkpoint --name t --done .. --next ..  /  resume [t]   long runs
  *
  * The audit log is one JSON line per event in .kiro/harness/audit/YYYY-MM-DD.jsonl (gitignored by default; ship it
  * to your log store from CI if your client needs it kept). It never stores prompt text or file contents: a prompt is
@@ -201,9 +204,65 @@ function value(args) {
     if (mdAt >= 0 && args[mdAt + 1]) { fs.writeFileSync(args[mdAt + 1], md); console.log(`Wrote ${args[mdAt + 1]}`); } else process.stdout.write(md);
 }
 
+/**
+ * Decision log (the second observability layer): why something was done, and the clarifying questions and answers
+ * behind it. Agents call `decision` when they choose between options, skip something, or get an answer from a person.
+ * `why <words>` searches it later. Text is masked for secrets like everything else.
+ */
+const DECISIONS = path.join(KIRO, 'harness', 'decisions.jsonl');
+function opt(args, name) { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; }
+function decision(args) {
+    const what = opt(args, '--what'), why = opt(args, '--why');
+    if (!what || !why) { console.error('Usage: decision --what "<decision>" --why "<reason>" [--q "<question>" --a "<answer>"] [--agent name] [--ref spec/file]'); process.exit(2); }
+    const s = session();
+    const entry = { ts: new Date().toISOString(), session: s?.id ?? null, actor: actor(), agent: opt(args, '--agent') ?? process.env.KIRO_AGENT ?? null,
+                    what: mask(what), why: mask(why), q: opt(args, '--q') ? mask(opt(args, '--q')) : undefined, a: opt(args, '--a') ? mask(opt(args, '--a')) : undefined,
+                    ref: opt(args, '--ref') ?? undefined };
+    fs.mkdirSync(path.dirname(DECISIONS), { recursive: true });
+    fs.appendFileSync(DECISIONS, JSON.stringify(entry) + '\n');
+    console.log('Decision logged.');
+}
+function why(args) {
+    const words = args.filter(a => !a.startsWith('--')).map(w => w.toLowerCase());
+    const all = fs.existsSync(DECISIONS) ? fs.readFileSync(DECISIONS, 'utf-8').split('\n').filter(Boolean).map(l => JSON.parse(l)) : [];
+    const hits = all.filter(d => words.every(w => JSON.stringify(d).toLowerCase().includes(w)));
+    if (!hits.length) { console.log('No decision matches. Try fewer words.'); return; }
+    for (const d of hits.slice(-20)) {
+        console.log(`${d.ts.slice(0, 16)} ${d.actor}${d.agent ? ` (${d.agent})` : ''}: ${d.what}\n  why: ${d.why}${d.q ? `\n  asked: ${d.q}\n  answer: ${d.a ?? '-'}` : ''}${d.ref ? `\n  ref: ${d.ref}` : ''}`);
+    }
+}
+
+/** Checkpoint and resume for long runs: an agent saves where it is, a new chat picks it up without re-reading everything. */
+const CHECKPOINTS = path.join(KIRO, 'harness', 'checkpoints');
+function checkpoint(args) {
+    const name = (opt(args, '--name') || '').replace(/[^\w.-]/g, '');
+    const done = opt(args, '--done'), next = opt(args, '--next');
+    if (!name || !next) { console.error('Usage: checkpoint --name <task> --done "<what is finished>" --next "<next step>" [--files a,b]'); process.exit(2); }
+    fs.mkdirSync(CHECKPOINTS, { recursive: true });
+    const file = path.join(CHECKPOINTS, `${name}.json`);
+    const prev = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf-8')) : { history: [] };
+    const cp = { name, updated: new Date().toISOString(), actor: actor(), done: mask(done ?? ''), next: mask(next),
+                 files: (opt(args, '--files') ?? '').split(',').filter(Boolean), history: [...prev.history, { ts: prev.updated, done: prev.done }].filter(h => h.ts).slice(-20) };
+    fs.writeFileSync(file, JSON.stringify(cp, null, 2));
+    console.log(`Checkpoint ${name} saved. Resume with: node .kiro/harness/qz-harness.js resume ${name}`);
+}
+function resume(args) {
+    const name = args[0];
+    if (!fs.existsSync(CHECKPOINTS)) { console.log('No checkpoints.'); return; }
+    if (!name) { fs.readdirSync(CHECKPOINTS).forEach(f => { const c = JSON.parse(fs.readFileSync(path.join(CHECKPOINTS, f), 'utf-8')); console.log(`${c.name}  ${c.updated.slice(0, 16)}  next: ${c.next}`); }); return; }
+    const file = path.join(CHECKPOINTS, `${name.replace(/[^\w.-]/g, '')}.json`);
+    if (!fs.existsSync(file)) { console.error(`No checkpoint named ${name}.`); process.exit(1); }
+    const c = JSON.parse(fs.readFileSync(file, 'utf-8'));
+    console.log(`Resume ${c.name} (saved ${c.updated.slice(0, 16)} by ${c.actor})\nDone: ${c.done}\nNext: ${c.next}${c.files.length ? `\nFiles: ${c.files.join(', ')}` : ''}`);
+}
+
 const [cmd, ...rest] = process.argv.slice(2);
 if (['session', 'turn', 'tool', 'done', 'stop'].includes(cmd)) onEvent(cmd);
 else if (cmd === 'report') report(rest);
 else if (cmd === 'budget') budget(rest);
 else if (cmd === 'value') value(rest);
-else { console.error('Usage: qz-harness.js session|turn|tool|done|stop|report [--days N] [--json]|value [--days 30] [--json] [--md file]|budget [--max N]'); process.exit(2); }
+else if (cmd === 'decision') decision(rest);
+else if (cmd === 'why') why(rest);
+else if (cmd === 'checkpoint') checkpoint(rest);
+else if (cmd === 'resume') resume(rest);
+else { console.error('Usage: qz-harness.js session|turn|tool|done|stop|report [--days N] [--json]|value [--days 30] [--json] [--md file]|decision|why|checkpoint|resume|budget [--max N]'); process.exit(2); }

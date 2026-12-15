@@ -62,6 +62,32 @@ and changes to either go through a pull request.
 | Why did we call this an app bug? | The triage table, with the screenshot and page source it cites |
 | Who approved the plan and merged the tests? | The spec's pull request and the test pull request |
 
+## Decision log: why was this done?
+
+Observability has two layers. The audit trail records **what** happened: every prompt (as a length and hash), write
+and command. The decision log records **why**: each choice an agent made, what it skipped, and every clarifying
+question with the person's answer.
+
+```text
+node .kiro/harness/qz-harness.js decision --what "Android only for sign-in" --why "No macOS runner" \
+     --q "Is iOS in scope this sprint?" --a "No, next sprint" --agent test-planner
+node .kiro/harness/qz-harness.js why sign-in ios
+```
+
+Agents log decisions themselves (the `workflow-gates.md` steering tells them when). The log is
+`.kiro/harness/decisions.jsonl`; commit it, so the reasoning travels with the tests it explains.
+
+## Checkpoint and resume
+
+Long work (a full regression triage, a 20-feature migration) survives a closed chat. Agents save a checkpoint after
+each step; a new chat picks it up:
+
+```text
+node .kiro/harness/qz-harness.js checkpoint --name regression-triage --done "12 of 31 failures classified" --next "checkout.feature"
+node .kiro/harness/qz-harness.js resume                      # list checkpoints
+node .kiro/harness/qz-harness.js resume regression-triage    # what is done and what is next
+```
+
 ## Value report
 
 The audit log already records who did what with which agent. `value` turns it into evidence of productivity:

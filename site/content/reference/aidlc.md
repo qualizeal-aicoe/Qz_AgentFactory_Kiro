@@ -8,7 +8,9 @@ versions they need.
 
 ## Built on AI-DLC, not beside it
 
-AWS defines the life cycle; this kit makes its Build and Test stage deliver for mobile. Everything here follows
+AWS defines the life cycle; this kit makes its Build and Test stage deliver for mobile. It is an agent factory
+built on AI-DLC, not plain AI-DLC and not a classic STLC: single-job agents with gates, a decision log, checkpoints
+and a value report, running inside AI-DLC's stages. Everything here follows
 AI-DLC's own model (a person approves each stage, tools keep the records, rules live in versioned files) and ships
 in AI-DLC's own plugin format, so a project that adopts AI-DLC gets mobile QA without a second process. When AWS
 ships a new AI-DLC release, the plugin's declared range (`core@>=2.12.0`) and the kit's CI tell you what to

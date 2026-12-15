@@ -7,6 +7,7 @@ resources:
   - file://.kiro/steering/product.md
   - file://.kiro/steering/credentials-and-secrets.md
   - file://.kiro/steering/credit-discipline.md
+  - file://.kiro/steering/workflow-gates.md
   - file://.kiro/steering/exploratory-testing.md
   - file://mobile/devices/personas.json
 permissions:

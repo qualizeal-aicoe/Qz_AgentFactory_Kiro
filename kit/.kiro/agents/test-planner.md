@@ -3,6 +3,7 @@ name: test-planner
 description: Turns a requirement, user story or ticket into a reviewed mobile test plan and a Kiro spec (requirements, design, tasks) before any test code is written.
 tools: ["read", "write"]
 resources:
+  - file://.kiro/steering/workflow-gates.md
   - file://.kiro/steering/product.md
   - file://.kiro/steering/structure.md
   - file://.kiro/steering/test-planning.md
