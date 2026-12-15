@@ -1,11 +1,15 @@
 #!/usr/bin/env node
 /**
- * QualiZeal Agent Factory harness: the audit trail, the usage report and the context budget for the mobile kit.
+ * QualiZeal harness for Kiro mobile QA: audit trail, usage and value reports, and the context budget.
  * Hooks call it with the event Kiro sends on stdin (JSON); people call `report` and `budget` themselves.
  *
  *   node .kiro/harness/qz-harness.js session|turn|tool|done|stop     (from hooks; never blocks: exit 0)
  *   node .kiro/harness/qz-harness.js report [--days 7] [--json]       who did what, with which agent, how much
  *   node .kiro/harness/qz-harness.js budget [--max 6000]              tokens every chat pays before you type
+ *   node .kiro/harness/qz-harness.js value [--days 30] [--md f.md]    work produced, hours saved, credits, quality
+ *   node .kiro/harness/qz-harness.js decision --what .. --why .. [--q .. --a ..]   log a decision and its reasoning
+ *   node .kiro/harness/qz-harness.js why <words>                      why was this done? search the decision log
+ *   node .kiro/harness/qz-harness.js checkpoint --name t --done .. --next ..  /  resume [t]   long runs
  *
  * The audit log is one JSON line per event in .kiro/harness/audit/YYYY-MM-DD.jsonl (gitignored by default; ship it
  * to your log store from CI if your client needs it kept). It never stores prompt text or file contents: a prompt is
@@ -107,7 +111,7 @@ function report(args) {
         avg_tool_calls_per_session: sessions.length ? +(sessions.reduce((a, s) => a + s.tool_calls, 0) / sessions.length).toFixed(1) : 0,
     };
     if (args.includes('--json')) { console.log(JSON.stringify(out, null, 2)); return; }
-    console.log(`Agent Factory usage, last ${days} days: ${out.sessions} sessions, ${out.events} events`);
+    console.log(`Kiro mobile QA usage, last ${days} days: ${out.sessions} sessions, ${out.events} events`);
     console.log(`  Human turns by person: ${JSON.stringify(out.human_turns_by_actor)}`);
     console.log(`  Tool calls by tool:    ${JSON.stringify(out.tool_calls_by_tool)}`);
     console.log(`  Test runs: ${out.test_runs}   Failed tool results: ${out.failed_tool_results}`);
@@ -141,8 +145,124 @@ function budget(args) {
     console.log(`Within budget (${max} tokens).`);
 }
 
+/**
+ * Value report: what the agents produced, what that work would have cost by hand (baselines in value.json, which
+ * you calibrate), what it cost in attended time and credits, and the quality of the runs. Evidence, not a pitch:
+ * every number comes from the audit log and is reproducible with the same command.
+ */
+function value(args) {
+    const days = Number(args[args.indexOf('--days') + 1]) || 30;
+    const cfgFile = path.join(KIRO, 'harness', 'value.json');
+    const cfg = fs.existsSync(cfgFile) ? JSON.parse(fs.readFileSync(cfgFile, 'utf-8')) : { activities: {} };
+    const ev = readAudit(days);
+    const agentOf = {};
+    ev.filter(e => e.event === 'session-start').forEach(e => { agentOf[e.session] = e.agent; });
+    const writes = ev.filter(e => e.event === 'tool-call' && /write|edit|create|fs_/i.test(e.tool ?? '') && e.target);
+    const acts = {};
+    for (const [key, a] of Object.entries(cfg.activities)) {
+        let units = 0;
+        if (a.match) {
+            const re = new RegExp(a.match);
+            units = new Set(writes.filter(w => re.test(String(w.target).replace(/\\/g, '/'))).map(w => `${w.session}|${w.target}`)).size;
+        } else if (a.agent) {
+            units = new Set(ev.filter(e => agentOf[e.session] === a.agent && e.event === 'human-turn').map(e => e.session)).size;
+        }
+        acts[key] = { label: a.label, units, manual_minutes: units * a.minutes };
+    }
+    const stops = ev.filter(e => e.event === 'agent-stop');
+    const runs = ev.filter(e => e.event === 'tool-result' && /npm run test:/.test(e.target ?? ''));
+    const manual = Object.values(acts).reduce((t, a) => t + a.manual_minutes, 0);
+    const attended = stops.reduce((t, s) => t + (s.minutes ?? 0), 0);
+    const promptChars = ev.filter(e => e.event === 'human-turn').reduce((t, e) => t + (e.prompt_chars ?? 0), 0);
+    const out = {
+        days, sessions: new Set(ev.map(e => e.session)).size, people: new Set(ev.map(e => e.actor)).size,
+        activities: acts,
+        effort: { manual_estimate_hours: +(manual / 60).toFixed(1), attended_hours: +(attended / 60).toFixed(1),
+                  hours_saved: +((manual - attended) / 60).toFixed(1), speedup: attended ? +(manual / attended).toFixed(1) : null },
+        credits: { human_turns: ev.filter(e => e.event === 'human-turn').length, tool_calls: ev.filter(e => e.event === 'tool-call').length,
+                   prompt_tokens_typed: tokens(promptChars),
+                   tool_calls_per_unit: manual ? +(ev.filter(e => e.event === 'tool-call').length / Math.max(1, Object.values(acts).reduce((t, a) => t + a.units, 0))).toFixed(1) : null },
+        quality: { test_runs: runs.length, passed: runs.filter(r => r.ok === true).length, failed: runs.filter(r => r.ok === false).length},
+        baselines: path.relative(ROOT, cfgFile),
+    };
+    if (cfg.currency_per_hour) out.effort.value_saved = Math.round(out.effort.hours_saved * cfg.currency_per_hour);
+    if (args.includes('--json')) { console.log(JSON.stringify(out, null, 2)); return; }
+    const lines = [
+        `# Delivery value, last ${days} days`, '',
+        `${out.sessions} agent sessions by ${out.people} people. Baselines: \`${out.baselines}\` (calibrate them to your team before quoting).`, '',
+        '| Work produced | Units | Manual estimate (h) |', '|---|---:|---:|',
+        ...Object.values(acts).map(a => `| ${a.label} | ${a.units} | ${(a.manual_minutes / 60).toFixed(1)} |`), '',
+        `| Effort | Hours |`, '|---|---:|',
+        `| Manual estimate | ${out.effort.manual_estimate_hours} |`, `| Attended agent time | ${out.effort.attended_hours} |`,
+        `| **Saved** | **${out.effort.hours_saved}**${out.effort.speedup ? ` (${out.effort.speedup}x)` : ''} |`, '',
+        `Credits: ${out.credits.human_turns} prompts, ${out.credits.tool_calls} tool calls, ~${out.credits.prompt_tokens_typed} tokens typed` +
+            (out.credits.tool_calls_per_unit !== null ? `, ${out.credits.tool_calls_per_unit} tool calls per unit of work.` : '.'),
+        `Quality: ${out.quality.test_runs} test runs (${out.quality.passed} passed, ${out.quality.failed} failed).`,
+    ];
+    const md = lines.join('\n') + '\n';
+    const mdAt = args.indexOf('--md');
+    if (mdAt >= 0 && args[mdAt + 1]) { fs.writeFileSync(args[mdAt + 1], md); console.log(`Wrote ${args[mdAt + 1]}`); } else process.stdout.write(md);
+}
+
+/**
+ * Decision log (the second observability layer): why something was done, and the clarifying questions and answers
+ * behind it. Agents call `decision` when they choose between options, skip something, or get an answer from a person.
+ * `why <words>` searches it later. Text is masked for secrets like everything else.
+ */
+const DECISIONS = path.join(KIRO, 'harness', 'decisions.jsonl');
+function opt(args, name) { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; }
+function decision(args) {
+    const what = opt(args, '--what'), why = opt(args, '--why');
+    if (!what || !why) { console.error('Usage: decision --what "<decision>" --why "<reason>" [--q "<question>" --a "<answer>"] [--agent name] [--ref spec/file]'); process.exit(2); }
+    const s = session();
+    const entry = { ts: new Date().toISOString(), session: s?.id ?? null, actor: actor(), agent: opt(args, '--agent') ?? process.env.KIRO_AGENT ?? null,
+                    what: mask(what), why: mask(why), q: opt(args, '--q') ? mask(opt(args, '--q')) : undefined, a: opt(args, '--a') ? mask(opt(args, '--a')) : undefined,
+                    ref: opt(args, '--ref') ?? undefined };
+    fs.mkdirSync(path.dirname(DECISIONS), { recursive: true });
+    fs.appendFileSync(DECISIONS, JSON.stringify(entry) + '\n');
+    console.log('Decision logged.');
+}
+function why(args) {
+    const words = args.filter(a => !a.startsWith('--')).map(w => w.toLowerCase());
+    const all = fs.existsSync(DECISIONS) ? fs.readFileSync(DECISIONS, 'utf-8').split('\n').filter(Boolean).map(l => JSON.parse(l)) : [];
+    const hits = all.filter(d => words.every(w => JSON.stringify(d).toLowerCase().includes(w)));
+    if (!hits.length) { console.log('No decision matches. Try fewer words.'); return; }
+    for (const d of hits.slice(-20)) {
+        console.log(`${d.ts.slice(0, 16)} ${d.actor}${d.agent ? ` (${d.agent})` : ''}: ${d.what}\n  why: ${d.why}${d.q ? `\n  asked: ${d.q}\n  answer: ${d.a ?? '-'}` : ''}${d.ref ? `\n  ref: ${d.ref}` : ''}`);
+    }
+}
+
+/** Checkpoint and resume for long runs: an agent saves where it is, a new chat picks it up without re-reading everything. */
+const CHECKPOINTS = path.join(KIRO, 'harness', 'checkpoints');
+function checkpoint(args) {
+    const name = (opt(args, '--name') || '').replace(/[^\w.-]/g, '');
+    const done = opt(args, '--done'), next = opt(args, '--next');
+    if (!name || !next) { console.error('Usage: checkpoint --name <task> --done "<what is finished>" --next "<next step>" [--files a,b]'); process.exit(2); }
+    fs.mkdirSync(CHECKPOINTS, { recursive: true });
+    const file = path.join(CHECKPOINTS, `${name}.json`);
+    const prev = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf-8')) : { history: [] };
+    const cp = { name, updated: new Date().toISOString(), actor: actor(), done: mask(done ?? ''), next: mask(next),
+                 files: (opt(args, '--files') ?? '').split(',').filter(Boolean), history: [...prev.history, { ts: prev.updated, done: prev.done }].filter(h => h.ts).slice(-20) };
+    fs.writeFileSync(file, JSON.stringify(cp, null, 2));
+    console.log(`Checkpoint ${name} saved. Resume with: node .kiro/harness/qz-harness.js resume ${name}`);
+}
+function resume(args) {
+    const name = args[0];
+    if (!fs.existsSync(CHECKPOINTS)) { console.log('No checkpoints.'); return; }
+    if (!name) { fs.readdirSync(CHECKPOINTS).forEach(f => { const c = JSON.parse(fs.readFileSync(path.join(CHECKPOINTS, f), 'utf-8')); console.log(`${c.name}  ${c.updated.slice(0, 16)}  next: ${c.next}`); }); return; }
+    const file = path.join(CHECKPOINTS, `${name.replace(/[^\w.-]/g, '')}.json`);
+    if (!fs.existsSync(file)) { console.error(`No checkpoint named ${name}.`); process.exit(1); }
+    const c = JSON.parse(fs.readFileSync(file, 'utf-8'));
+    console.log(`Resume ${c.name} (saved ${c.updated.slice(0, 16)} by ${c.actor})\nDone: ${c.done}\nNext: ${c.next}${c.files.length ? `\nFiles: ${c.files.join(', ')}` : ''}`);
+}
+
 const [cmd, ...rest] = process.argv.slice(2);
 if (['session', 'turn', 'tool', 'done', 'stop'].includes(cmd)) onEvent(cmd);
 else if (cmd === 'report') report(rest);
 else if (cmd === 'budget') budget(rest);
-else { console.error('Usage: qz-harness.js session|turn|tool|done|stop|report [--days N] [--json]|budget [--max N]'); process.exit(2); }
+else if (cmd === 'value') value(rest);
+else if (cmd === 'decision') decision(rest);
+else if (cmd === 'why') why(rest);
+else if (cmd === 'checkpoint') checkpoint(rest);
+else if (cmd === 'resume') resume(rest);
+else { console.error('Usage: qz-harness.js session|turn|tool|done|stop|report [--days N] [--json]|value [--days 30] [--json] [--md file]|decision|why|checkpoint|resume|budget [--max N]'); process.exit(2); }

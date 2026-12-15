@@ -98,3 +98,24 @@ reinstall, touch test code or use git. Each confirmed major or blocker finding g
 candidate. See [Explore with personas](../workflows/exploratory.md).
 
 **Try:** "Persona omar, mission explore." or "Persona asha, mission reproduce `docs/bugs/1234.md`."
+
+## Accessibility scaffolds
+
+Three agents give accessibility testing the same flow and gates as functional testing. They are scaffolds: the
+structure, outputs, permissions and gates are fixed; the accessibility practice extends their checklists and the
+defect-to-guideline map in `accessibility-testing.md`.
+
+| Agent | Job | Writes |
+|---|---|---|
+| a11y-requirement-analyzer | Story or design → testable WCAG 2.2 AA requirements, with ids | `docs/accessibility/<feature>/requirements.md` |
+| a11y-scenario-generator | Approved requirements → `@a11y` Gherkin drafts and TalkBack / VoiceOver checks | `mobile/src/features/a11y/**`, `docs/accessibility/**` |
+| wcag-mapper | Defect or `npm run a11y` finding → WCAG criterion, plain explanation, severity, fix | `docs/accessibility/<feature>/defects.md` |
+
+None of them can run commands; a person approves the requirements and raises the defects.
+
+## The AI-DLC agent (qz-mobile-test-agent)
+
+The plugin in `kit/aidlc-plugin/qz-mobile-test/` brings one more agent, used only inside AWS AI-DLC. It is a generic
+mobile QA agent: it does what the agents above do, as steps of AI-DLC's Build and Test stage, and adds proven mobile
+benchmarks from earlier engagements (edge-case coverage, device matrix, evidence rules). It does not change your stack
+or your tests; it widens what gets checked. Outside AI-DLC, use the agents above.

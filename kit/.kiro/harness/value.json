@@ -1,0 +1,14 @@
+{
+  "$comment": "Manual-effort baselines in minutes per unit of work, used by `qz-harness.js value`. These are starting assumptions: replace them with your own team's measured averages before you quote the numbers. Each activity is recognised from the audit log by the rule in `match` (tool target regex) or `agent` (the agent that ran the session).",
+  "currency_per_hour": null,
+  "activities": {
+    "test_plan":        { "minutes": 90, "match": "\\.kiro/specs/[^/]+/requirements\\.md$",            "label": "Test plans / Kiro specs written" },
+    "scenario":         { "minutes": 45, "match": "mobile/src/features/.+\\.feature$",                "label": "Feature files authored or changed" },
+    "page_object":      { "minutes": 30, "match": "mobile/src/pageobjects/.+\\.ts$",                  "label": "Page objects authored or changed" },
+    "heal":             { "minutes": 30, "match": "mobile/reports/heal-log\\.md$",                    "label": "Locator heals logged" },
+    "triage":           { "minutes": 25, "agent": "failure-analyst",                                   "label": "Failure triage sessions" },
+    "review":           { "minutes": 20, "agent": "test-reviewer",                                     "label": "Code reviews against the standards" },
+    "exploratory_run":  { "minutes": 60, "match": "mobile/reports/exploratory/[^/]+/findings\\.json$", "label": "Persona exploratory runs" },
+    "farm_config":      { "minutes": 60, "match": "(mobile/config/wdio\\.farm|\\.github/workflows/mobile-).+", "label": "Farm / CI configuration changes" }
+  }
+}

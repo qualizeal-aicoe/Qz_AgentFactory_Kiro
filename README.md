@@ -1,11 +1,15 @@
-# Qz Agent Factory for Kiro: mobile testing
+# Kiro for mobile QA, by QualiZeal
 
-Kiro agents, steering, hooks and a harness for the QualiZeal mobile testing team: eight single-job agents that plan,
-write, review, run, triage and heal Appium tests for Android and iOS, with a person at every gate, an audit trail of
-what they did, and a context budget that keeps credit use down. Built in the style of the AI-DLC for in-house kit, and
-ready to run inside [AI-DLC 2.12](https://github.com/awslabs/aidlc-workflows) as a plugin.
+A production kit for testers, test automation engineers and QA engineers who use Kiro on Android and iOS apps:
+eight single-job agents that plan, write, review, run, triage, heal and explore Appium tests, with a person at every
+gate, guardrails on every write and command, an audit trail, a context budget that keeps credit use down, and a value
+report that measures the hours saved from the audit log. It runs on its own in Kiro and inside AWS
+[AI-DLC 2.12](https://github.com/awslabs/aidlc-workflows) as the `qz-mobile-test` plugin, adding mobile QA to AI-DLC's
+Build and Test stage.
 
-**Read the guide:** the team webpage is built from `site/` and published to GitHub Pages from `main`
+Licensed by QualiZeal: see [LICENSE](LICENSE).
+
+**Read the guide:** the webpage is built from `site/` and published to GitHub Pages from `main`
 (Learning path, Hands-on labs, Workflows, Reference).
 
 ## What is here
@@ -13,7 +17,7 @@ ready to run inside [AI-DLC 2.12](https://github.com/awslabs/aidlc-workflows) as
 | Folder | What it holds |
 |---|---|
 | `kit/.kiro/agents/` | test-planner, test-author, test-reviewer, test-runner, failure-analyst, locator-healer, device-farm-engineer |
-| `kit/.kiro/steering/` | 16 steering files: the app, stack, layout, secrets, credit discipline, and the team's testing rules and playbooks |
+| `kit/.kiro/steering/` | 18 steering files: the app, stack, layout, secrets, credit discipline, and the testing rules and playbooks |
 | `kit/.kiro/hooks/` | 10 hooks (Kiro IDE / Kiro CLI v3 format): secret and app-binary guards, checks on save, post-run triage, audit |
 | `kit/.kiro/harness/` | `qz-harness.js`: audit trail, usage report, context budget |
 | `kit/.kiro/specs/` | Spec template and a worked sign-in sample |

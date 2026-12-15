@@ -185,6 +185,23 @@ def check_harness() -> None:
             errors.append("harness: the audit log kept a secret or prompt text")
         if log.count("\n") != 4:
             errors.append(f"harness: expected 4 audit events, got {log.count(chr(10))}")
+        import shutil
+        shutil.copy(KIRO / "harness" / "value.json", Path(tmp) / ".kiro" / "harness" / "value.json")
+        run("tool", stdin='{"tool_name":"fs_write","tool_input":{"path":"mobile/src/features/sign-in.feature"}}')
+        run("decision", "--what", "Android only", "--why", "no macOS runner APP_PASSWORD=s3cr3tval", "--q", "iOS?", "--a", "next sprint")
+        w = run("why", "android")
+        if "no macOS runner" not in w.stdout or "s3cr3tval" in w.stdout:
+            errors.append("harness why: decision not found, or a secret was kept")
+        run("checkpoint", "--name", "t1", "--done", "step 1", "--next", "step 2")
+        if "Next: step 2" not in run("resume", "t1").stdout:
+            errors.append("harness resume: checkpoint not restored")
+        v = run("value", "--json")
+        try:
+            val = json.loads(v.stdout)
+            if val["activities"]["scenario"]["units"] != 1 or val["effort"]["manual_estimate_hours"] <= 0:
+                errors.append("harness value: a feature-file write was not counted as work produced")
+        except (ValueError, KeyError) as e:
+            errors.append(f"harness value: {e}: {v.stderr[:200]}")
     r = subprocess.run(["node", harness, "budget", "--max", "6000"], text=True, capture_output=True, cwd=ROOT / "kit")
     if r.returncode != 0:
         errors.append(f"harness budget: {r.stderr.strip() or r.stdout.strip()}")

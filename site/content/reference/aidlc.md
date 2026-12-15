@@ -6,7 +6,25 @@ test) and Operation, with approval gates, an audit trail and guards. Release 2.1
 Kiro IDE and Kiro CLI, among other tools, and adds team work across repositories and plugins that name the AI-DLC
 versions they need.
 
-The Agent Factory fits it two ways. Pick one per project.
+## Built on AI-DLC, not beside it
+
+AWS defines the life cycle; this kit makes its Build and Test stage deliver for mobile. It is an agent factory
+built on AI-DLC, not plain AI-DLC and not a classic STLC: single-job agents with gates, a decision log, checkpoints
+and a value report, running inside AI-DLC's stages. Everything here follows
+AI-DLC's own model (a person approves each stage, tools keep the records, rules live in versioned files) and ships
+in AI-DLC's own plugin format, so a project that adopts AI-DLC gets mobile QA without a second process. When AWS
+ships a new AI-DLC release, the plugin's declared range (`core@>=2.12.0`) and the kit's CI tell you what to
+re-check: see [Keeping up with AI-DLC](#keeping-up-with-ai-dlc).
+
+What the kit adds on top of AI-DLC, for mobile:
+
+- A risk-based mobile test plan with edge and failure cases (interruptions, device state, data limits, platform differences) for every unit with a mobile surface.
+- Appium automation on Android and iOS to a fixed standard, run on emulators, simulators or a device farm.
+- Evidence-based triage that never weakens an assertion, and locator healing with a logged score for every change.
+- Persona exploratory runs and accessibility checks, with every major bug turned into a regression scenario.
+- A value report that measures the hours and credits saved, per unit of work.
+
+The kit fits AI-DLC two ways. Pick one per project.
 
 | | Standalone kit | AI-DLC plus our plugin |
 |---|---|---|
@@ -47,7 +65,7 @@ When both are installed, AI-DLC's guards hold the build to the plan you approved
 
 The ideas line up, which is why the kit sits inside AI-DLC without friction:
 
-| AI-DLC | Agent Factory |
+| AI-DLC | This kit |
 |---|---|
 | A person approves each stage's output | A person approves the spec, the merge and every defect |
 | Tools for bookkeeping, the model for knowledge | Hooks and scripts for checks and records, agents for the testing craft |

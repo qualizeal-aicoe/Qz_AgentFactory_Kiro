@@ -35,7 +35,7 @@ Four hooks write one JSON line per event to `.kiro/harness/audit/YYYY-MM-DD.json
 
 ```text
 $ node .kiro/harness/qz-harness.js report --days 7      # example output
-Agent Factory usage, last 7 days: 23 sessions, 1418 events
+Kiro mobile QA usage, last 7 days: 23 sessions, 1418 events
   Human turns by person: {"Asha":61,"Ravi":44}
   Tool calls by tool:    {"write":212,"shell":389}
   Test runs: 74   Failed tool results: 58
@@ -61,6 +61,53 @@ and changes to either go through a pull request.
 | Why was this locator changed? | `mobile/reports/heal-log.md`: old and new locator, evidence, score |
 | Why did we call this an app bug? | The triage table, with the screenshot and page source it cites |
 | Who approved the plan and merged the tests? | The spec's pull request and the test pull request |
+
+## Decision log: why was this done?
+
+Observability has two layers. The audit trail records **what** happened: every prompt (as a length and hash), write
+and command. The decision log records **why**: each choice an agent made, what it skipped, and every clarifying
+question with the person's answer.
+
+```text
+node .kiro/harness/qz-harness.js decision --what "Android only for sign-in" --why "No macOS runner" \
+     --q "Is iOS in scope this sprint?" --a "No, next sprint" --agent test-planner
+node .kiro/harness/qz-harness.js why sign-in ios
+```
+
+Agents log decisions themselves (the `workflow-gates.md` steering tells them when). The log is
+`.kiro/harness/decisions.jsonl`; commit it, so the reasoning travels with the tests it explains.
+
+## Checkpoint and resume
+
+Long work (a full regression triage, a 20-feature migration) survives a closed chat. Agents save a checkpoint after
+each step; a new chat picks it up:
+
+```text
+node .kiro/harness/qz-harness.js checkpoint --name regression-triage --done "12 of 31 failures classified" --next "checkout.feature"
+node .kiro/harness/qz-harness.js resume                      # list checkpoints
+node .kiro/harness/qz-harness.js resume regression-triage    # what is done and what is next
+```
+
+## Value report
+
+The audit log already records who did what with which agent. `value` turns it into evidence of productivity:
+
+```text
+node .kiro/harness/qz-harness.js value --days 30            # table in the terminal
+node .kiro/harness/qz-harness.js value --days 30 --md value.md   # a file to attach to a status report
+node .kiro/harness/qz-harness.js value --json               # for a dashboard
+```
+
+| Section | What it shows | Where it comes from |
+|---|---|---|
+| Work produced | Specs, feature files, page objects, heals, triages, reviews, exploratory runs, farm and CI changes | Writes and agent sessions in the audit log |
+| Effort | Manual estimate, attended agent time, hours saved and the speed-up | Units × baselines in `.kiro/harness/value.json`; session minutes from `agent-stop` events |
+| Credits | Prompts, tool calls, tokens typed, tool calls per unit of work | The audit log (prompt length only, never text) |
+| Quality | Test runs, passed, failed | Results of `npm run test:*` commands |
+
+The baselines in `value.json` are starting assumptions in minutes per unit. Replace them with your own measured
+averages (time a few tasks by hand) before you quote the numbers; set `currency_per_hour` to add a money value.
+Every number is reproducible: run the same command on the same audit log and you get the same report.
 
 ## Running the checks
 

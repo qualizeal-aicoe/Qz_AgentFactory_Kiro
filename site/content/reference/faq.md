@@ -45,4 +45,4 @@ Run the installer again: it adds new files and lists the ones you already have. 
 repository's changes are in its pull requests.
 
 **Where do I ask for help?**
-Raise an issue on this repository, or ask in the mobile testing team's channel.
+Raise an issue on this repository, or contact your QualiZeal delivery lead.
