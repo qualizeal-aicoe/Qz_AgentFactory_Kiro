@@ -54,6 +54,7 @@ scenario. Read [How the factory works](getting-started/concepts.md) for the reas
 | **Evaluate, then proceed** | Agents state scope and cost before a full suite, a farm session or a large change, and wait for a yes |
 | **Checkpoint and resume** | Long runs save where they are; a new chat resumes without redoing work: [Harness](workflows/harness.md#checkpoint-and-resume) |
 | **Two-layer observability** | The audit trail says what happened; the decision log says why, with every question and answer: [Harness](workflows/harness.md#decision-log-why-was-this-done) |
+| **10x per agent** | A code map instead of reading the source (20x fewer tokens on the starter), impact-selected runs, flaky history: [10x effectiveness](workflows/effectiveness.md) |
 | **Proof of productivity** | `qz-harness.js value` turns the audit log into work produced, hours saved against your baselines, credits per unit of work and run quality: [Harness](workflows/harness.md#value-report) |
 | **Fewer credits for the same work** | Lean always-on context with a CI-checked budget, digests instead of raw logs, the smallest run first: [Credit optimisation](workflows/credit-optimization.md) |
 | **Orchestration** | Eight single-job agents handing over at human gates, or AWS AI-DLC's conductor with the `qz-mobile-test` plugin: [AI-DLC](reference/aidlc.md) |
