@@ -90,6 +90,10 @@
         {
           "file": "workflows/credit-optimization.md",
           "nav": "Credit optimisation"
+        },
+        {
+          "file": "workflows/effectiveness.md",
+          "nav": "10x effectiveness"
         }
       ]
     },

@@ -224,6 +224,28 @@ def check_a11y() -> None:
                 errors.append("a11y-check: bad sample did not report both rules")
 
 
+def check_effectiveness() -> None:
+    """Code map, impact selection and bench run on the starter and give sane numbers."""
+    mobile = ROOT / "kit" / "mobile"
+    script = str(mobile / "scripts" / "qz-index.js")
+    r = subprocess.run(["node", script, "bench"], text=True, capture_output=True, cwd=mobile)
+    try:
+        b = json.loads((mobile / "reports" / ".qz" / "bench.json").read_text(encoding="utf-8"))
+        if r.returncode or b["context"]["after_tokens"] >= b["context"]["before_tokens"] or b["impact"]["scenarios_total"] < 1:
+            errors.append("bench: code map is not smaller than the source, or no scenarios found")
+        if "byA11y(sign-in-button)" not in (mobile / "reports" / ".qz" / "index.md").read_text(encoding="utf-8"):
+            errors.append("index: page-object locators missing from the code map")
+    except (OSError, ValueError, KeyError) as e:
+        errors.append(f"bench: {e} {r.stderr[:200]}")
+    i = subprocess.run(["node", script, "impact", "--files", "src/steps/signIn.steps.ts", "--json"], text=True, capture_output=True, cwd=mobile)
+    try:
+        imp = json.loads(i.stdout)
+        if not 0 < imp["selected"] < imp["total"]:
+            errors.append(f"impact: a steps-only change should select some but not all scenarios ({imp['selected']}/{imp['total']})")
+    except (ValueError, KeyError) as e:
+        errors.append(f"impact: {e} {i.stderr[:200]}")
+
+
 def check_plugin() -> None:
     plugin = ROOT / "kit" / "aidlc-plugin" / "qz-mobile-test"
     manifest = json.loads((plugin / ".aidlc-plugin" / "plugin.json").read_text(encoding="utf-8"))
@@ -239,7 +261,7 @@ def check_plugin() -> None:
             errors.append(f"plugin: {f.relative_to(plugin)} must say plugin: {name}")
 
 
-for check in (check_agents, check_hooks, check_hook_behaviour, check_steering, check_harness, check_a11y, check_plugin, check_names):
+for check in (check_agents, check_hooks, check_hook_behaviour, check_steering, check_harness, check_a11y, check_effectiveness, check_plugin, check_names):
     check()
 if errors:
     print("FAIL\n" + "\n".join(f"  - {e}" for e in errors))

@@ -185,6 +185,8 @@ function value(args) {
         quality: { test_runs: runs.length, passed: runs.filter(r => r.ok === true).length, failed: runs.filter(r => r.ok === false).length},
         baselines: path.relative(ROOT, cfgFile),
     };
+    const benchFile = path.join(ROOT, 'mobile', 'reports', '.qz', 'bench.json');
+    if (fs.existsSync(benchFile)) { try { out.effectiveness = JSON.parse(fs.readFileSync(benchFile, 'utf-8')); } catch { /* ignore */ } }
     if (cfg.currency_per_hour) out.effort.value_saved = Math.round(out.effort.hours_saved * cfg.currency_per_hour);
     if (args.includes('--json')) { console.log(JSON.stringify(out, null, 2)); return; }
     const lines = [
@@ -198,6 +200,9 @@ function value(args) {
         `Credits: ${out.credits.human_turns} prompts, ${out.credits.tool_calls} tool calls, ~${out.credits.prompt_tokens_typed} tokens typed` +
             (out.credits.tool_calls_per_unit !== null ? `, ${out.credits.tool_calls_per_unit} tool calls per unit of work.` : '.'),
         `Quality: ${out.quality.test_runs} test runs (${out.quality.passed} passed, ${out.quality.failed} failed).`,
+        ...(out.effectiveness ? ['', `Measured effectiveness (npm run bench, ${out.effectiveness.measured.slice(0, 10)}):`,
+            `- Context an agent reads: ${out.effectiveness.context.before_tokens} -> ${out.effectiveness.context.after_tokens} tokens (${out.effectiveness.context.reduction}x less)`,
+            `- Scenarios a one-file change runs: ${out.effectiveness.impact.avg_selected_per_single_file_change} of ${out.effectiveness.impact.scenarios_total} (${out.effectiveness.impact.reduction}x fewer)`] : []),
     ];
     const md = lines.join('\n') + '\n';
     const mdAt = args.indexOf('--md');
