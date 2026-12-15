@@ -5,7 +5,7 @@ need to use and extend it.
 
 | Building block | Where | What it does here |
 |---|---|---|
-| **Steering** | `.kiro/steering/*.md` | The team's standards, written once: how we write Gherkin, the locator policy, how we triage. Agents read them instead of being told each time. |
+| **Steering** | `.kiro/steering/*.md` | The standards, written once: how we write Gherkin, the locator policy, how we triage. Agents read them instead of being told each time. |
 | **Custom agents** | `.kiro/agents/*.md` | A role with a prompt, the tools it may use, the steering it reads, and permission rules on what it may write and run. |
 | **Hooks** | `.kiro/hooks/*.kiro.hook` | Automatic checks: on save (type check, dry run, fixed sleeps), before a tool runs (secrets, app builds), after a run (summary), and an audit of every prompt, write and command. |
 | **Specs** | `.kiro/specs/<feature>/` | `requirements.md`, `design.md`, `tasks.md`: the plan a person approves before test code is written. |

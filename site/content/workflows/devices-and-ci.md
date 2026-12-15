@@ -36,7 +36,7 @@ the id it gives back as `FARM_APP_ID` (`bs://…`, `storage:…`, `lt://…`).
 AWS Device Farm runs tests from its own test spec rather than a remote hub, so it is not wired in here; the
 `device-farms.md` steering file tells the device-farm-engineer what to ask you before adding it.
 
-## Set up CI in the team's repository
+## Set up CI in your test repository
 
 The kit ships two workflows in `kit/.github/workflows/`. The installer copies them to `.github/workflows/`.
 
@@ -49,7 +49,7 @@ The kit ships two workflows in `kit/.github/workflows/`. The installer copies th
 
 The farm workflow reads its credentials from repository secrets, never from a file. A repository admin does this once:
 
-1. Open the team's test repository on GitHub and select **Settings**.
+1. Open your test repository on GitHub and select **Settings**.
 2. In the left menu, open **Secrets and variables**, then **Actions**.
 3. On the **Secrets** tab, select **New repository secret** and add each of these, one at a time:
 

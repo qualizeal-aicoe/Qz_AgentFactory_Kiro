@@ -29,6 +29,7 @@ Start from the **first** failed step. Later failures are usually consequences of
 | **Test data** | Empty results, option missing, wrong expected text | Fix the row in `TestData.ts`, after checking the live app | person approves |
 | **App bug (suspected)** | Stable, clear screen; the app's value differs from the expected one | Do **not** change the assertion. Raise a defect with evidence | person |
 | **Environment** | Appium or session errors, emulator offline, blank web pages, no network, missing variables, farm quota | Fix the environment, not the test | person / device-farm-engineer |
+| **Test bug** | The test expects something the requirement does not say, or its data is stale | Ask a person; fix the test only with their approval | person approves |
 | **Flaky** | Passed on retry (`attempts` is 2) | Find the race (usually a missing wait) | locator-healer |
 
 ## 3. Known failure modes (keep adding yours)

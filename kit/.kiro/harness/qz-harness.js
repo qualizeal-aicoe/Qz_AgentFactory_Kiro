@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /**
- * QualiZeal Agent Factory harness: the audit trail, the usage report and the context budget for the mobile kit.
+ * QualiZeal harness for Kiro mobile QA: audit trail, usage and value reports, and the context budget.
  * Hooks call it with the event Kiro sends on stdin (JSON); people call `report` and `budget` themselves.
  *
  *   node .kiro/harness/qz-harness.js session|turn|tool|done|stop     (from hooks; never blocks: exit 0)
  *   node .kiro/harness/qz-harness.js report [--days 7] [--json]       who did what, with which agent, how much
  *   node .kiro/harness/qz-harness.js budget [--max 6000]              tokens every chat pays before you type
+ *   node .kiro/harness/qz-harness.js value [--days 30] [--md f.md]    work produced, hours saved, credits, quality
  *
  * The audit log is one JSON line per event in .kiro/harness/audit/YYYY-MM-DD.jsonl (gitignored by default; ship it
  * to your log store from CI if your client needs it kept). It never stores prompt text or file contents: a prompt is
@@ -107,7 +108,7 @@ function report(args) {
         avg_tool_calls_per_session: sessions.length ? +(sessions.reduce((a, s) => a + s.tool_calls, 0) / sessions.length).toFixed(1) : 0,
     };
     if (args.includes('--json')) { console.log(JSON.stringify(out, null, 2)); return; }
-    console.log(`Agent Factory usage, last ${days} days: ${out.sessions} sessions, ${out.events} events`);
+    console.log(`Kiro mobile QA usage, last ${days} days: ${out.sessions} sessions, ${out.events} events`);
     console.log(`  Human turns by person: ${JSON.stringify(out.human_turns_by_actor)}`);
     console.log(`  Tool calls by tool:    ${JSON.stringify(out.tool_calls_by_tool)}`);
     console.log(`  Test runs: ${out.test_runs}   Failed tool results: ${out.failed_tool_results}`);
@@ -141,8 +142,68 @@ function budget(args) {
     console.log(`Within budget (${max} tokens).`);
 }
 
+/**
+ * Value report: what the agents produced, what that work would have cost by hand (baselines in value.json, which
+ * you calibrate), what it cost in attended time and credits, and the quality of the runs. Evidence, not a pitch:
+ * every number comes from the audit log and is reproducible with the same command.
+ */
+function value(args) {
+    const days = Number(args[args.indexOf('--days') + 1]) || 30;
+    const cfgFile = path.join(KIRO, 'harness', 'value.json');
+    const cfg = fs.existsSync(cfgFile) ? JSON.parse(fs.readFileSync(cfgFile, 'utf-8')) : { activities: {} };
+    const ev = readAudit(days);
+    const agentOf = {};
+    ev.filter(e => e.event === 'session-start').forEach(e => { agentOf[e.session] = e.agent; });
+    const writes = ev.filter(e => e.event === 'tool-call' && /write|edit|create|fs_/i.test(e.tool ?? '') && e.target);
+    const acts = {};
+    for (const [key, a] of Object.entries(cfg.activities)) {
+        let units = 0;
+        if (a.match) {
+            const re = new RegExp(a.match);
+            units = new Set(writes.filter(w => re.test(String(w.target).replace(/\\/g, '/'))).map(w => `${w.session}|${w.target}`)).size;
+        } else if (a.agent) {
+            units = new Set(ev.filter(e => agentOf[e.session] === a.agent && e.event === 'human-turn').map(e => e.session)).size;
+        }
+        acts[key] = { label: a.label, units, manual_minutes: units * a.minutes };
+    }
+    const stops = ev.filter(e => e.event === 'agent-stop');
+    const runs = ev.filter(e => e.event === 'tool-result' && /npm run test:/.test(e.target ?? ''));
+    const manual = Object.values(acts).reduce((t, a) => t + a.manual_minutes, 0);
+    const attended = stops.reduce((t, s) => t + (s.minutes ?? 0), 0);
+    const promptChars = ev.filter(e => e.event === 'human-turn').reduce((t, e) => t + (e.prompt_chars ?? 0), 0);
+    const out = {
+        days, sessions: new Set(ev.map(e => e.session)).size, people: new Set(ev.map(e => e.actor)).size,
+        activities: acts,
+        effort: { manual_estimate_hours: +(manual / 60).toFixed(1), attended_hours: +(attended / 60).toFixed(1),
+                  hours_saved: +((manual - attended) / 60).toFixed(1), speedup: attended ? +(manual / attended).toFixed(1) : null },
+        credits: { human_turns: ev.filter(e => e.event === 'human-turn').length, tool_calls: ev.filter(e => e.event === 'tool-call').length,
+                   prompt_tokens_typed: tokens(promptChars),
+                   tool_calls_per_unit: manual ? +(ev.filter(e => e.event === 'tool-call').length / Math.max(1, Object.values(acts).reduce((t, a) => t + a.units, 0))).toFixed(1) : null },
+        quality: { test_runs: runs.length, passed: runs.filter(r => r.ok === true).length, failed: runs.filter(r => r.ok === false).length},
+        baselines: path.relative(ROOT, cfgFile),
+    };
+    if (cfg.currency_per_hour) out.effort.value_saved = Math.round(out.effort.hours_saved * cfg.currency_per_hour);
+    if (args.includes('--json')) { console.log(JSON.stringify(out, null, 2)); return; }
+    const lines = [
+        `# Delivery value, last ${days} days`, '',
+        `${out.sessions} agent sessions by ${out.people} people. Baselines: \`${out.baselines}\` (calibrate them to your team before quoting).`, '',
+        '| Work produced | Units | Manual estimate (h) |', '|---|---:|---:|',
+        ...Object.values(acts).map(a => `| ${a.label} | ${a.units} | ${(a.manual_minutes / 60).toFixed(1)} |`), '',
+        `| Effort | Hours |`, '|---|---:|',
+        `| Manual estimate | ${out.effort.manual_estimate_hours} |`, `| Attended agent time | ${out.effort.attended_hours} |`,
+        `| **Saved** | **${out.effort.hours_saved}**${out.effort.speedup ? ` (${out.effort.speedup}x)` : ''} |`, '',
+        `Credits: ${out.credits.human_turns} prompts, ${out.credits.tool_calls} tool calls, ~${out.credits.prompt_tokens_typed} tokens typed` +
+            (out.credits.tool_calls_per_unit !== null ? `, ${out.credits.tool_calls_per_unit} tool calls per unit of work.` : '.'),
+        `Quality: ${out.quality.test_runs} test runs (${out.quality.passed} passed, ${out.quality.failed} failed).`,
+    ];
+    const md = lines.join('\n') + '\n';
+    const mdAt = args.indexOf('--md');
+    if (mdAt >= 0 && args[mdAt + 1]) { fs.writeFileSync(args[mdAt + 1], md); console.log(`Wrote ${args[mdAt + 1]}`); } else process.stdout.write(md);
+}
+
 const [cmd, ...rest] = process.argv.slice(2);
 if (['session', 'turn', 'tool', 'done', 'stop'].includes(cmd)) onEvent(cmd);
 else if (cmd === 'report') report(rest);
 else if (cmd === 'budget') budget(rest);
-else { console.error('Usage: qz-harness.js session|turn|tool|done|stop|report [--days N] [--json]|budget [--max N]'); process.exit(2); }
+else if (cmd === 'value') value(rest);
+else { console.error('Usage: qz-harness.js session|turn|tool|done|stop|report [--days N] [--json]|value [--days 30] [--json] [--md file]|budget [--max N]'); process.exit(2); }

@@ -38,3 +38,17 @@ You own where the tests run. Follow `device-farms.md`.
 - For CI, write `.github/workflows/mobile-<farm>.yml` that runs `@smoke` on every pull request and `@regression` nightly,
   uploads the reports as artifacts, and reads secrets from the repository's secrets.
 - Run `npm run check` after every config change. You do not start farm sessions yourself; ask the user to run the first one.
+
+## Before you change anything
+- Read `mobile/devices/matrix.json` and the existing farm config; extend them, do not rewrite them.
+- Ask for the device mix (analytics), the farm, and the monthly minutes budget if they are not stated.
+
+## Edge cases
+- Device or OS not offered by the farm: pick the nearest supported one and list the substitution.
+- Parallel sessions above the plan's limit: cap `maxInstances` to the plan and say so.
+- iOS on a farm needs a signed `.ipa` for real devices, or a simulator `.app` zip: say which the farm expects.
+- Pull requests from forks have no secrets: CI must skip farm jobs for them, never fail.
+- Credentials only as `process.env.X` and CI secrets; the farm's app id as a secret or input, never committed.
+
+## Cost guard
+Never start a paid session yourself. Estimate the minutes a workflow will use per run and per month and state it in your summary.

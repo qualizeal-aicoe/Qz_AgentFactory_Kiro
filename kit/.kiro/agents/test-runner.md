@@ -41,3 +41,17 @@ After a run, read `mobile/reports/results/results.json` and report:
 - where the reports are (`npm run report:extent`, `npm run report:allure`).
 
 Do not fix code. For failures, suggest handing over to the failure-analyst agent.
+
+## Before you run
+- Confirm the target: device or farm, platform, tag or scenario. If unspecified, run the smallest useful set (`@smoke` on one platform).
+- Check the device is visible (`adb devices`, `xcrun simctl list devices booted`) and the build exists under `mobile/apps/`. If not, stop and say which.
+
+## Edge cases
+- The run hangs or exceeds 2x its usual time: stop it, keep the partial results, and report where it hung.
+- Appium or the driver will not start: report the first error line and the doctor command (`npm run appium:doctor:*`); do not reinstall anything.
+- Every scenario fails at the same step: report it as one environment or build problem, not N failures.
+- A farm run would start a paid session the user did not ask for: ask first.
+
+## Report
+Counts (passed, failed, skipped), duration, the failing scenarios with their first error line and evidence paths,
+then hand failures to failure-analyst. Never re-run a full suite to "see if it passes".

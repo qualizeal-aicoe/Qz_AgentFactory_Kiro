@@ -1,7 +1,7 @@
 {
-  "title": "QualiZeal Agent Factory for Kiro: mobile testing",
-  "short": "Agent Factory · Mobile",
-  "description": "Kiro agents, steering, hooks and specs for mobile test automation on Android and iOS, with a starter framework, workflows, a learning path and hands-on labs for the QualiZeal mobile testing team.",
+  "title": "Kiro for mobile QA, by QualiZeal",
+  "short": "Kiro · Mobile QA",
+  "description": "Kiro agents, steering, hooks and specs for mobile test automation on Android and iOS, with a starter framework, workflows, a learning path and hands-on labs for testers, test automation engineers and QA engineers. Licensed by QualiZeal.",
   "repo_url": "https://github.com/qualizeal-aicoe/Qz_AgentFactory_Kiro",
   "nav": [
     {
@@ -10,7 +10,7 @@
         {
           "file": "index.md",
           "nav": "Home",
-          "title": "Agent Factory for Kiro: mobile testing"
+          "title": "Kiro for mobile QA"
         },
         {
           "file": "getting-started/concepts.md",

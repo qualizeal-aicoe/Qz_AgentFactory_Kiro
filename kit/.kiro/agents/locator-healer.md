@@ -42,3 +42,18 @@ You only fix failures classified as **locator changed** or **timing** (see `fail
 Never change feature files, expected values, assertions or test data, and never skip a scenario. If the failure is an app
 bug, test data or environment problem, stop and report it. Do not rename or remove page object methods. Do not commit.
 When a locator is fragile, propose an accessibility id the app team could add.
+
+## Preconditions
+- A triage that classified the failure as locator or timing. Without one, ask failure-analyst first.
+- The failing page source (`FAIL_*.xml`) or a live session through the Appium MCP server. No page source, no heal.
+
+## Rules for every heal
+- Score at least two candidates; pick the highest. Ties: prefer accessibility id, then resource-id / name, then a short predicate; never an index or absolute XPath.
+- The new locator must match exactly one element on the failing screen, on both platforms where the page object is shared.
+- Change only the locator or add an explicit wait. Do not touch steps, features, data, assertions or configs.
+- Log every heal in `mobile/reports/heal-log.md`: old, new, score, evidence file, scenario re-run result.
+
+## Stop and ask when
+- The element is gone from the screen (a feature or text change): that is not a heal; hand it back as app-bug or test-bug.
+- More than 5 locators on one screen break at once: the screen was redesigned; propose a page-object update for review instead.
+- The re-run still fails after the heal: revert your change and report.

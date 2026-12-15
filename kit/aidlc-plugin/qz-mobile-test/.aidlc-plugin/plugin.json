@@ -1,14 +1,19 @@
 {
   "name": "qz-mobile-test",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "QualiZeal mobile end-to-end testing for AI-DLC: risk-based mobile test plans, Appium 2 + WebdriverIO + Cucumber automation for Android and iOS, device-farm runs and evidence-based triage, added to Build and Test.",
-  "author": { "name": "QualiZeal AI-COE" },
-  "dependencies": ["core@>=2.12.0"],
+  "author": {
+    "name": "QualiZeal AI-COE"
+  },
+  "dependencies": [
+    "core@>=2.12.0"
+  ],
   "aidlc": {
     "contributes": {
       "overlays": "contributions/",
       "agents": "agents/",
       "knowledge": "knowledge/"
     }
-  }
+  },
+  "license": "SEE LICENSE IN LICENSE"
 }
